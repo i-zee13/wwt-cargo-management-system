@@ -298,7 +298,8 @@ class PackageController extends Controller
         \Log::info("barcode: " . $package->barcodeImageBase64 . " " . $package->barcodeImageBase64);
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper('a4');
+            // 4in x 6in thermal label (points @ 72dpi)
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
             \Log::info("load view called: ");
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
@@ -333,7 +334,8 @@ class PackageController extends Controller
         \Log::info("barcode: " . $package->barcodeImageBase64 . " " . $package->barcodeImageBase64);
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper('a4');
+            // 4in x 6in thermal label (points @ 72dpi)
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
             \Log::info("load view called: ");
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
@@ -424,7 +426,8 @@ class PackageController extends Controller
         $package = $package[0];
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper('a4');
+            // 4in x 6in thermal label (points @ 72dpi)
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
                 ->header('Content-Disposition', 'inline; filename="package_invoice.pdf"');
