@@ -18,7 +18,7 @@
 
         .thermal-label {
             width: 288pt;
-            padding: 10pt 12pt 12pt;
+            padding: 0 0 12pt;
             page-break-inside: avoid;
             page-break-after: avoid;
         }
@@ -26,14 +26,15 @@
         .brand {
             background: #1a1a1a;
             color: #fff;
-            padding: 8pt 10pt;
+            padding: 10pt 12pt;
             margin: 0 0 10pt;
-            text-align: center;
+            text-align: left;
+            width: 288pt;
         }
 
         .brand img {
             display: block;
-            margin: 0 auto;
+            margin: 0;
             width: 220pt;
             height: 38pt;
         }
@@ -54,6 +55,10 @@
             text-transform: uppercase;
         }
 
+        .body {
+            padding: 0 12pt;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -65,19 +70,19 @@
         }
 
         .barcode {
-            text-align: center;
+            text-align: left;
             padding-bottom: 4pt;
         }
 
         .barcode img {
             display: block;
-            margin: 0 auto;
+            margin: 0;
             width: 250pt;
             height: 55pt;
         }
 
         .waybill {
-            text-align: center;
+            text-align: left;
             font-size: 13pt;
             font-weight: bold;
             padding-bottom: 8pt;
@@ -135,6 +140,7 @@
             @endif
         </div>
 
+        <div class="body">
         <table>
             @if(!empty($package->barcodeImageBase64))
             <tr>
@@ -167,6 +173,7 @@
                 </td>
             </tr>
         </table>
+        </div>
     </div>
 </body>
 </html>
