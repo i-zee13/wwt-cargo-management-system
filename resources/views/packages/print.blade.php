@@ -136,11 +136,13 @@
         </div>
 
         <table>
+            @if(!empty($package->barcodeImageBase64))
             <tr>
                 <td class="barcode">
-                    <img src="{{ @$package->barcodeImageBase64 }}" width="250" height="55" alt="Barcode">
+                    <img src="{{ $package->barcodeImageBase64 }}" width="250" height="55" alt="Barcode">
                 </td>
             </tr>
+            @endif
             <tr>
                 <td class="waybill">{{ @$package->waybill ?? 'N/A' }}</td>
             </tr>

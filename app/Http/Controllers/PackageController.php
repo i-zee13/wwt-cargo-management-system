@@ -297,7 +297,7 @@ class PackageController extends Controller
         \Log::info("Client Name: " . $package->first_name . " " . $package->last_name);
         \Log::info("barcode: " . $package->barcodeImageBase64 . " " . $package->barcodeImageBase64);
         try {
-            $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
+            $package->barcodeImageBase64 = $this->resolveBarcodeDataUri($package);
             // 4in x 6in thermal label (points @ 72dpi)
             $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             \Log::info("load view called: ");
@@ -331,9 +331,8 @@ class PackageController extends Controller
         $package = $package[0];
         \Log::info("Package ID: " . $package->id);
         \Log::info("Client Name: " . $package->first_name . " " . $package->last_name);
-        \Log::info("barcode: " . $package->barcodeImageBase64 . " " . $package->barcodeImageBase64);
         try {
-            $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
+            $package->barcodeImageBase64 = $this->resolveBarcodeDataUri($package);
             // 4in x 6in thermal label (points @ 72dpi)
             $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             \Log::info("load view called: ");
@@ -425,7 +424,7 @@ class PackageController extends Controller
         }
         $package = $package[0];
         try {
-            $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
+            $package->barcodeImageBase64 = $this->resolveBarcodeDataUri($package);
             // 4in x 6in thermal label (points @ 72dpi)
             $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             return response($pdf->stream('package_invoice.pdf'))
@@ -442,15 +441,82 @@ class PackageController extends Controller
 
     public function imageToBase64($imagePath)
     {
-        $imagePath = public_path(str_replace(url('/'), '', $imagePath));
-
-        if (file_exists($imagePath)) {
-            $imageData = file_get_contents($imagePath);
-            $mimeType = mime_content_type($imagePath);
-            \Log::error("imageToBase64: $mimeType");
-            return 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
+        if (!$imagePath) {
+            return null;
         }
-        \Log::error("imageToBase64: $imagePath");
+
+        if (is_string($imagePath) && str_starts_with($imagePath, 'data:')) {
+            return $imagePath;
+        }
+
+        $candidates = [];
+        $raw = (string) $imagePath;
+
+        if (is_file($raw)) {
+            $candidates[] = $raw;
+        }
+
+        $path = $raw;
+        if (preg_match('#^https?://#i', $path)) {
+            $parsed = parse_url($path, PHP_URL_PATH);
+            $path = $parsed ?: $path;
+        }
+        $path = str_replace((string) url('/'), '', $path);
+        $path = ltrim($path, '/');
+        $candidates[] = public_path($path);
+        $candidates[] = public_path(str_replace('public/', '', $path));
+
+        foreach (array_unique($candidates) as $fullPath) {
+            if (is_file($fullPath)) {
+                $imageData = file_get_contents($fullPath);
+                $mimeType = mime_content_type($fullPath) ?: 'image/png';
+
+                return 'data:'.$mimeType.';base64,'.base64_encode($imageData);
+            }
+        }
+
+        \Log::warning('imageToBase64 missing: '.$raw);
+
+        return null;
+    }
+
+    /**
+     * Always return an embeddable barcode data-URI for DomPDF labels.
+     * Regenerates the PNG when the stored path is missing (common after host moves).
+     */
+    private function resolveBarcodeDataUri($package): ?string
+    {
+        $converted = $this->imageToBase64($package->barcodeImage ?? null);
+        if ($converted) {
+            return $converted;
+        }
+
+        $waybill = trim((string) ($package->waybill ?? ''));
+        if ($waybill === '') {
+            return null;
+        }
+
+        $generated = $this->generateBarcode($waybill);
+        if (is_array($generated) && !empty($generated['barcodeDataUri'])) {
+            if (!empty($generated['barcodeImage']) && isset($package->id)) {
+                try {
+                    PackageModel::where('id', $package->id)->update([
+                        'barcodeImage' => $generated['barcodeImage'],
+                    ]);
+                    $package->barcodeImage = $generated['barcodeImage'];
+                } catch (\Throwable $e) {
+                    \Log::warning('barcodeImage update skipped: '.$e->getMessage());
+                }
+            }
+
+            return $generated['barcodeDataUri'];
+        }
+
+        $sanitized = preg_replace('/[^A-Za-z0-9_\-]/', '', str_replace(' ', '-', $waybill));
+        $local = public_path('barcodes/'.$sanitized.'.png');
+        if (is_file($local)) {
+            return 'data:image/png;base64,'.base64_encode(file_get_contents($local));
+        }
 
         return null;
     }
@@ -663,8 +729,9 @@ class PackageController extends Controller
             return response()->json(['error' => 'Failed to save barcode: ' . $e->getMessage()], 500);
         }  
         return [
-            'barcodeImage' => asset('barcodes/' . $sanitizedWaybill . '.png'),  // Base64 barcode image
-            'barcodeHtml'  => $barcodeHtml,  // HTML layout for the barcode
+            'barcodeImage' => asset('barcodes/' . $sanitizedWaybill . '.png'),
+            'barcodeDataUri' => $barcodeImage,
+            'barcodeHtml'  => $barcodeHtml,
         ];
     }
     
