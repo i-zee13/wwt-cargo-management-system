@@ -299,7 +299,7 @@ class PackageController extends Controller
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
             // 4in x 6in thermal label (points @ 72dpi)
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             \Log::info("load view called: ");
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
@@ -335,7 +335,7 @@ class PackageController extends Controller
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
             // 4in x 6in thermal label (points @ 72dpi)
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             \Log::info("load view called: ");
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
@@ -427,7 +427,7 @@ class PackageController extends Controller
         try {
             $package->barcodeImageBase64 = $this->imageToBase64($package->barcodeImage);
             // 4in x 6in thermal label (points @ 72dpi)
-            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait');
+            $pdf = Pdf::loadView('packages.print', compact('package'))->setPaper([0, 0, 288, 432], 'portrait')->setOption('dpi', 72)->setOption('defaultFont', 'DejaVu Sans');
             return response($pdf->stream('package_invoice.pdf'))
                 ->header('Content-Type', 'application/pdf')
                 ->header('Content-Disposition', 'inline; filename="package_invoice.pdf"');

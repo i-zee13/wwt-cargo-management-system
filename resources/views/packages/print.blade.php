@@ -3,131 +3,116 @@
 <head>
     <meta charset="utf-8">
     <style>
-        /* 4in x 6in shipping label (288pt x 432pt) */
-        @page {
-            size: 4in 6in;
-            margin: 0;
-        }
+        /* DomPDF: page size comes from setPaper([0,0,288,432]) — avoid extra body height */
+        @page { margin: 0; }
 
         * { box-sizing: border-box; }
 
         html, body {
             margin: 0;
             padding: 0;
-            width: 4in;
-            height: 6in;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: DejaVu Sans, Arial, Helvetica, sans-serif;
             color: #000;
             background: #fff;
         }
 
         .thermal-label {
-            width: 4in;
-            height: 6in;
-            padding: 0.16in 0.18in 0.18in;
-            overflow: hidden;
-            display: table;
-        }
-
-        .inner {
-            display: table-cell;
-            vertical-align: top;
-            height: 6in;
+            width: 288pt;
+            padding: 10pt 12pt 12pt;
+            page-break-inside: avoid;
+            page-break-after: avoid;
         }
 
         .brand {
             background: #1a1a1a;
             color: #fff;
-            padding: 0.12in 0.12in 0.1in;
-            margin: 0 0 0.18in;
+            padding: 8pt 10pt;
+            margin: 0 0 10pt;
+            text-align: center;
         }
 
         .brand img {
             display: block;
-            width: 100%;
-            max-height: 0.58in;
-            height: auto;
+            margin: 0 auto;
+            width: 220pt;
+            height: 38pt;
         }
 
         .brand-name {
             margin: 0;
-            font-size: 16pt;
-            font-weight: 800;
+            font-size: 14pt;
+            font-weight: bold;
             letter-spacing: 0.04em;
-            line-height: 1.1;
             text-transform: uppercase;
         }
 
-        .brand-name .u {
-            border-bottom: 1.5pt solid #fff;
-            padding-bottom: 1pt;
-        }
-
         .brand-tag {
-            margin: 5pt 0 0;
+            margin: 4pt 0 0;
             font-size: 7pt;
-            font-weight: 600;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: #cfcfcf;
             text-transform: uppercase;
         }
 
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            padding: 3pt 0;
+            vertical-align: top;
+        }
+
         .barcode {
             text-align: center;
-            margin: 0 0 0.1in;
+            padding-bottom: 4pt;
         }
 
         .barcode img {
             display: block;
-            width: 100%;
-            max-height: 1.15in;
-            height: 1.05in;
-            object-fit: fill;
             margin: 0 auto;
+            width: 250pt;
+            height: 55pt;
         }
 
         .waybill {
             text-align: center;
-            font-size: 15pt;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            margin: 0 0 0.22in;
+            font-size: 13pt;
+            font-weight: bold;
+            padding-bottom: 8pt;
         }
 
         .suite {
-            font-size: 22pt;
-            font-weight: 800;
-            line-height: 1.15;
-            margin: 0 0 0.08in;
+            font-size: 18pt;
+            font-weight: bold;
+            padding-bottom: 2pt;
         }
 
         .name {
-            font-size: 18pt;
-            font-weight: 800;
-            line-height: 1.2;
-            margin: 0 0 0.2in;
+            font-size: 15pt;
+            font-weight: bold;
+            padding-bottom: 8pt;
         }
 
         .meta {
-            font-size: 12pt;
-            line-height: 1.4;
-            margin: 0 0 0.14in;
+            font-size: 10pt;
+            line-height: 1.35;
+            padding-bottom: 4pt;
             word-wrap: break-word;
         }
 
         .tracking {
-            font-size: 14pt;
-            font-weight: 700;
-            margin: 0.12in 0 0.2in;
-            letter-spacing: 0.01em;
+            font-size: 12pt;
+            font-weight: bold;
+            padding: 6pt 0 8pt;
         }
 
         .measures {
-            border-top: 2pt solid #000;
-            padding-top: 0.12in;
-            margin-top: 0.1in;
-            font-size: 14pt;
-            font-weight: 700;
+            border-top: 1.5pt solid #000;
+            padding-top: 8pt;
+            font-size: 12pt;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -138,34 +123,48 @@
         ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
         : null;
     $fullName = trim((string) (@$package->first_name.' '.@$package->last_name));
+    $description = \Illuminate\Support\Str::limit((string) (@$package->description ?? 'N/A'), 180, '…');
 @endphp
     <div class="thermal-label">
-        <div class="inner">
-            <div class="brand">
-                @if($logoSrc)
-                    <img src="{{ $logoSrc }}" alt="Worldwide Commerce">
-                @else
-                    <p class="brand-name">WORLDWIDE <span class="u">COMMERCE</span></p>
-                    <p class="brand-tag">International Business &amp; Logistics</p>
-                @endif
-            </div>
-
-            <div class="barcode">
-                <img src="{{ @$package->barcodeImageBase64 }}" alt="Barcode">
-            </div>
-
-            <div class="waybill">{{ @$package->waybill ?? 'N/A' }}</div>
-            <div class="suite">{{ @$package->client_suite ?? 'N/A' }}</div>
-            <div class="name">{{ $fullName !== '' ? $fullName : 'N/A' }}</div>
-            <div class="meta"><strong>descripcion:</strong> {{ @$package->description ?? 'N/A' }}</div>
-            @if(!empty($package->original_tracking))
-                <div class="tracking">{{ $package->original_tracking }}</div>
+        <div class="brand">
+            @if($logoSrc)
+                <img src="{{ $logoSrc }}" width="220" height="38" alt="Worldwide Commerce">
+            @else
+                <div class="brand-name">WORLDWIDE COMMERCE</div>
+                <div class="brand-tag">International Business &amp; Logistics</div>
             @endif
-            <div class="measures">
-                Peso: {{ @$package->grand_total ?? 0.0 }}
-                &nbsp;&nbsp;Volumen: {{ @$package->kg ?? 0.0 }}
-            </div>
         </div>
+
+        <table>
+            <tr>
+                <td class="barcode">
+                    <img src="{{ @$package->barcodeImageBase64 }}" width="250" height="55" alt="Barcode">
+                </td>
+            </tr>
+            <tr>
+                <td class="waybill">{{ @$package->waybill ?? 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td class="suite">{{ @$package->client_suite ?? 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td class="name">{{ $fullName !== '' ? $fullName : 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td class="meta"><strong>descripcion:</strong> {{ $description }}</td>
+            </tr>
+            @if(!empty($package->original_tracking))
+            <tr>
+                <td class="tracking">{{ $package->original_tracking }}</td>
+            </tr>
+            @endif
+            <tr>
+                <td class="measures">
+                    Peso: {{ @$package->grand_total ?? 0.0 }}
+                    &nbsp;&nbsp;Volumen: {{ @$package->kg ?? 0.0 }}
+                </td>
+            </tr>
+        </table>
     </div>
 </body>
 </html>
