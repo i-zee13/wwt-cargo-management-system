@@ -69,19 +69,17 @@ Route::group(['middleware' => ['lang_set']], function () {
             return redirect('/customer-home');
         }
 
-        // Guests land on the public marketing site, not the customer portal login.
-        $marketing = rtrim((string) config('app.marketing_url'), '/');
-        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
-        $marketingHost = parse_url($marketing, PHP_URL_HOST);
-
-        if (
-            $marketing === ''
-            || ($appHost && $marketingHost && strcasecmp($appHost, $marketingHost) === 0)
-        ) {
-            $marketing = 'https://wwt-cargo-marketing.netlify.app';
+        // Guests: serve the direct HTML public site from sites/wwc (no external host).
+        $index = base_path('sites/wwc/index.html');
+        if (! is_file($index)) {
+            abort(404, 'Public site not found (sites/wwc/index.html).');
         }
 
-        return redirect()->away($marketing);
+        return response(
+            file_get_contents($index),
+            200,
+            ['Content-Type' => 'text/html; charset=UTF-8']
+        );
     });
     Route::get('/clear', function () {
         Artisan::call('optimize:clear');

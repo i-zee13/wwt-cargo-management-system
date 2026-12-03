@@ -55,11 +55,10 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
-    | Public marketing website (Next.js / Netlify). Guests hitting Laravel "/"
-    | are redirected here instead of the customer portal login.
-    | Must be a different host than APP_URL to avoid a redirect loop.
+    | Public marketing website base URL (links / "back to website").
+    | Guest "/" is served from sites/wwc/index.html in-app — not an external host.
     */
-    'marketing_url' => env('MARKETING_URL', 'https://wwt-cargo-marketing.netlify.app'),
+    'marketing_url' => env('MARKETING_URL', '/'),
 
     'home' => env('APP_HOME', '/admin/home'),
 
