@@ -436,9 +436,22 @@ Route::group(['middleware' => ['lang_set']], function () {
 
 });
 
-// Legacy Spanish service URLs → English /services/...
-Route::get('/servicios', fn () => redirect('/services', 301));
-Route::get('/en/servicios', fn () => redirect('/en/services', 301));
+// Legacy Spanish marketing URLs → English paths
+foreach ([
+    'servicios' => 'services',
+    'nosotros' => 'about',
+    'presencia' => 'presence',
+    'donde-comprar' => 'where-to-buy',
+    'preguntas-frecuentes' => 'faq',
+    'rastreo' => 'tracking',
+    'contacto' => 'contact',
+    'terminos' => 'terms',
+    'privacidad' => 'privacy',
+    'gracias' => 'thanks',
+] as $old => $new) {
+    Route::get('/'.$old, fn () => redirect('/'.$new, 301));
+    Route::get('/en/'.$old, fn () => redirect('/en/'.$new, 301));
+}
 foreach ([
     'servicio-realizamos-tus-compras' => 'we-shop-for-you',
     'servicio-alquiler-de-almacenamiento' => 'storage-rental',

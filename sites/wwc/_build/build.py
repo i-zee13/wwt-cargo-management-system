@@ -594,7 +594,7 @@ def build_home(locale="es"):
             <section class="bg-dark text-light pt-0 overflow-hidden wwc-stores-band">
                 <div class="wwc-stores-marquee" data-wwc-marquee>{stores}</div>
                 <div class="text-center pb-5">
-                    <a class="btn-main btn-line" href="{ph('donde-comprar.html', locale)}" data-hover="{html.escape(st['hover'])}"><span>{html.escape(st['button'])}</span></a>
+                    <a class="btn-main btn-line" href="{ph('where-to-buy.html', locale)}" data-hover="{html.escape(st['hover'])}"><span>{html.escape(st['button'])}</span></a>
                 </div>
             </section>
 
@@ -616,7 +616,7 @@ def build_home(locale="es"):
                         <div class="col-lg-5">
                             <div class="subtitle id-color wow fadeInUp">{html.escape(fq['subtitle'])}</div>
                             <h2 class="split">{html.escape(fq['title'])}</h2>
-                            <a class="btn-main" href="{ph('preguntas-frecuentes.html', locale)}" data-hover="{html.escape(fq['hover'])}"><span>{html.escape(fq['button'])}</span></a>
+                            <a class="btn-main" href="{ph('faq.html', locale)}" data-hover="{html.escape(fq['hover'])}"><span>{html.escape(fq['button'])}</span></a>
                         </div>
                         <div class="col-lg-7">
                             <div class="de-tab">
@@ -703,7 +703,7 @@ def build_services_index(locale="es"):
                          "A short message is enough to point you to the right service and approximate cost.")}</p>
     </div>
     <div class="text-center wow fadeInUp">
-      <a class="btn-main fx-slide" href="{ph('contacto.html', locale)}" data-hover="{_("Pedir asesoramiento", "Get advice")}"><span>{_("Pedir asesoramiento", "Get advice")}</span></a>
+      <a class="btn-main fx-slide" href="{ph('contact.html', locale)}" data-hover="{_("Pedir asesoramiento", "Get advice")}"><span>{_("Pedir asesoramiento", "Get advice")}</span></a>
     </div>
   </div>
 </section>
@@ -750,100 +750,245 @@ def _svc_payload(s, locale, idx):
     }
 
 
+def _svc_title_html(h1, locale):
+    """Accent a destination/audience word in the overview H2 when present."""
+    marks = ("Miami", "China", "Argentina", "Estados Unidos", "USA", "United States", "Latin America", "Latinoamérica")
+    for m in marks:
+        if m in h1:
+            return html.escape(h1).replace(html.escape(m), '<span class="svc-accent">%s</span>' % html.escape(m), 1)
+    parts = h1.rsplit(" ", 1)
+    if len(parts) == 2 and len(parts[1]) > 3:
+        return "%s <span class=\"svc-accent\">%s</span>" % (html.escape(parts[0]), html.escape(parts[1]))
+    return html.escape(h1)
+
+
+def _svc_need_cards(s, locale):
+    _ = tr(locale)
+    benefits = list(sf(s, "benefits", locale))[:6]
+    icons = ("fa-bolt", "fa-shield-halved", "fa-boxes-stacked", "fa-clock", "fa-globe", "fa-headset")
+    cards = []
+    for i, b in enumerate(benefits):
+        title, desc = b, ""
+        for sep in (": ", " — ", ". "):
+            if sep in b and len(b) > 40:
+                title, desc = b.split(sep, 1)
+                break
+        if not desc:
+            desc = _("Cuando este punto define tu operación, este servicio encaja.",
+                     "When this factor drives your operation, this service fits.")
+        cards.append(
+            '<article class="svc-need-card">'
+            '<div class="svc-need-icon"><i class="fa-solid %s" aria-hidden="true"></i></div>'
+            "<h3>%s</h3><p>%s</p></article>" % (
+                icons[i % len(icons)], html.escape(title), html.escape(desc))
+        )
+    return "".join(cards)
+
+
+def _svc_process_steps(s, locale):
+    _ = tr(locale)
+    steps = content(locale)["PROCESS"]
+    # Prefer first service section bullets/paragraphs when available
+    if s.get("sections"):
+        heading, paras = s["sections"][0]
+        # Keep shared 4-step logistics process for consistency across pages
+        void = heading
+        del void
+    out = []
+    for st in steps[:4]:
+        out.append(
+            '<div class="svc-step"><h3>%s</h3><p>%s</p></div>' % (
+                html.escape(st["title"]), html.escape(st["text"]))
+        )
+    return "".join(out)
+
+
+def _svc_faqs(s, locale, idx):
+    faqs = content(locale)["FAQS"]
+    # Rotate a stable window of FAQs per service so each page feels complete
+    start = (idx * 3) % max(1, len(faqs) - 4)
+    picked = faqs[start:start + 5]
+    if len(picked) < 5:
+        picked = faqs[:5]
+    items = []
+    for i, f in enumerate(picked):
+        open_attr = " open" if i == 0 else ""
+        items.append(
+            "<details%s><summary><span>%s</span></summary>"
+            '<div class="svc-faq__body"><div><p>%s</p></div></div></details>' % (
+                open_attr, html.escape(f["q"]), html.escape(f["a"]))
+        )
+    return "".join(items)
+
+
+def _svc_areas(locale):
+    items = []
+    for d in DESTINATIONS:
+        label = d["en"] if is_en(locale) else d["es"]
+        items.append("<li>%s %s</li>" % (d.get("flag", ""), html.escape(label)))
+    return "".join(items)
+
+
+def _svc_related(s, locale, idx):
+    others = [o for o in SERVICES if o["slug"] != s["slug"]]
+    # Prefer neighbors around the current service
+    related = (others[idx:] + others[:idx])[:5]
+    links = []
+    for o in related:
+        links.append(
+            '<li><a href="%s"><span>%s</span></a></li>' % (
+                ph(svc_url(o), locale), html.escape(svc_name(o, locale)))
+        )
+    return "".join(links)
+
+
 # ══════════════════════════════════════════════════════════════ SERVICE DETAIL
 def build_service(s, locale="es"):
+    """SERVICE_PAGE_STANDARD.md layout — one structure, swap copy/images only."""
     _ = tr(locale)
     ui = load_ui(locale)
     name = svc_name(s, locale)
     trail = [(t(ui, "common.home_crumb"), "index.html"), (t(ui, "nav.services"), "services.html"), (name, None)]
     idx = next(i for i, o in enumerate(SERVICES) if o["slug"] == s["slug"])
-    payload = [_svc_payload(o, locale, i) for i, o in enumerate(SERVICES)]
-    current = payload[idx]
+    h1 = sf(s, "h1", locale)
+    blurb = sf(s, "blurb", locale)
+    intro = sf(s, "intro", locale)
+    cta = sf(s, "cta", locale)
+    hero_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[idx % len(SVC_TILE_IMGS)]), locale)
+    overview_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[(idx + 1) % len(SVC_TILE_IMGS)]), locale)
+    faq_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[(idx + 2) % len(SVC_TILE_IMGS)]), locale)
+    form_img = asset("assets/lx/img/testimonial-delivery.webp", locale)
+    contact = ph("contact.html", locale)
+    areas = ph("presence.html", locale)
+    wa = wa_link(locale, _("Hola, quiero consultar por: ", "Hello, I'd like to ask about: ") + name)
+    phone = SITE["phone_raw"]
+    phone_disp = SITE["phone_display"]
+    crumb = crumbs(trail, locale).replace('class="crumb"', 'class="svc-crumb"')
 
-    def feat_html(text, delay="0"):
-        title, desc = text, ""
-        if ": " in text:
-            title, desc = text.split(": ", 1)
-        elif " — " in text:
-            title, desc = text.split(" — ", 1)
-        elif ". " in text and len(text) > 60:
-            title, desc = text.split(". ", 1)
-            desc = desc.rstrip(".")
-            title = title.rstrip(".")
-        desc_html = ("<p>%s</p>" % html.escape(desc)) if desc else ""
-        return (
-            '<div class="col-lg-6">'
-            '<div class="relative">'
-            '<i class="abs fs-40 p-4 bg-dark rounded-1 text-light fa-solid fa-check"></i>'
-            '<div class="ps-100 ms-4"><h4>%s</h4>%s</div>'
-            '</div></div>'
-        ) % (html.escape(title), desc_html)
-
-    feats = "".join(feat_html(b) for b in current["benefits"])
-    side_nav = "".join(
-        '<a href="%s" data-svc-slug="%s" class="%s d-block p-3 px-4 rounded-10px mb-3%s">'
-        '<h5 class="mb-0">%s</h5></a>\n' % (
-            html.escape(page_href(svc_url(o), locale)),
-            html.escape(o["slug"]),
-            "bg-color text-light" if o["slug"] == s["slug"] else "bg-light",
-            " relative" if o["slug"] == s["slug"] else "",
-            html.escape(svc_name(o, locale)))
-        for o in SERVICES)
-    data_json = json.dumps({
-        "assetPrefix": "",
-        "homeCrumb": t(ui, "common.home_crumb"),
-        "homeHref": page_href("index.html", locale),
-        "servicesCrumb": t(ui, "nav.services"),
-        "servicesHref": page_href("services.html", locale),
-        "featuresTitle": _("Ventajas clave", "Key Features"),
-        "quoteLabel": _("Pedir cotización", "Request a quote"),
-        "quoteHref": page_href("contacto.html", locale),
-        "waPrefix": _("Hola, quiero consultar por: ", "Hello, I'd like to ask about: "),
-        "waBase": "https://wa.me/%s?text=" % SITE["whatsapp"],
-        "items": payload,
-    }, ensure_ascii=False).replace("<", "\\u003c")
-
-    body = page_hero(
-        html.escape(name),
-        "",
-        trail, locale,
-        bg="assets/lx/img/hero-servicios.webp",
-        extra_class="wwc-hero-port m-3 rounded-1 sm-mt-90 text-light",
-    ) + f"""
-<section>
-  <div class="container">
-    <div class="row g-4 gx-5" data-svc-single data-active="{html.escape(s['slug'])}">
-      <div class="col-lg-3">
-        <div class="me-lg-3" data-svc-nav aria-label="{_("Servicios", "Services")}">
-{side_nav}        </div>
-      </div>
-      <div class="col-lg-9" data-svc-panel>
-        <div class="row g-4 gx-5">
-          <div class="col-lg-6">
-            <h2 data-svc-title>{html.escape(current['h1'])}</h2>
-            <p data-svc-intro>{html.escape(current['intro'])}</p>
-            <div class="bg-color text-light p-4 rounded-1 mt-4">
-              <p class="no-bottom mb-0" data-svc-blurb>{html.escape(current['blurb'])}</p>
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <img data-svc-img src="{img(current['img'], locale)}" class="img-fluid rounded-1" alt="" width="640" height="480" loading="eager">
-          </div>
-        </div>
-        <div class="spacer-double"></div>
-        <h2 data-svc-features-title>{_("Ventajas clave", "Key Features")}</h2>
-        <div class="row g-4" data-svc-feats>
-{feats}        </div>
-        <div class="spacer-single"></div>
-        <a class="btn-main fx-slide me-2 mb-2" data-svc-quote href="{ph('contacto.html', locale)}" data-hover="{_("Pedir cotización", "Request a quote")}"><span>{_("Pedir cotización", "Request a quote")}</span></a>
-        <a class="btn-main btn-line fx-slide mb-2" data-svc-wa href="{wa_link(locale, _('Hola, quiero consultar por: ', "Hello, I'd like to ask about: ") + name)}" target="_blank" rel="noopener" data-hover="WhatsApp"><span>WhatsApp</span></a>
+    body = f"""
+<div class="svc-page" data-svc-slug="{html.escape(s['slug'])}">
+  <section class="svc-hero">
+    <div class="svc-hero__bg" style="background-image:url({hero_img})" role="img" aria-label=""></div>
+    <div class="svc-hero__shade" aria-hidden="true"></div>
+    <div class="svc-hero__inner svc-wrap">
+      {crumb}
+      <div class="svc-eyebrow">{_("Servicio WWC", "WWC service")}</div>
+      <h1>{html.escape(h1)}</h1>
+      <p class="svc-lead">{html.escape(blurb)}</p>
+      <p class="svc-lead">{html.escape(intro[:180] + ("…" if len(intro) > 180 else ""))}</p>
+      <div class="svc-cta-row">
+        <a class="svc-btn svc-btn--primary" href="{contact}">{_("Pedir cotización", "Request a quote")}</a>
+        <a class="svc-btn svc-btn--ghost" href="tel:{phone}">{phone_disp}</a>
       </div>
     </div>
-  </div>
-</section>
-<script type="application/json" id="wwc-services-data">{data_json}</script>
+  </section>
 
-{cta_band(locale)}
+  <section class="svc-section">
+    <div class="svc-wrap svc-split">
+      <div class="svc-copy">
+        <div class="svc-eyebrow">{_("Resumen", "Overview")}</div>
+        <h2>{_svc_title_html(h1, locale)}</h2>
+        <p class="svc-lead">{html.escape(intro)}</p>
+        <p>{html.escape(cta)} <a class="svc-inline-link" href="{contact}">{_("Pedí tu cotización", "Get your quote")}</a>
+           {_("o escribinos por", "or message us on")} <a class="svc-inline-link" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>.</p>
+      </div>
+      <div class="svc-media">
+        <img class="svc-dogear" src="{overview_img}" alt="" width="800" height="640" loading="eager">
+      </div>
+    </div>
+  </section>
+
+  <section class="svc-section" style="background:#fafafa">
+    <div class="svc-wrap">
+      <div class="svc-eyebrow">{_("Cuándo conviene", "When to use it")}</div>
+      <h2>{_("¿Cuándo necesitás este servicio?", "When do you need this service?")}</h2>
+      <p class="svc-lead">{_("Si estos puntos te suenan familiares, este servicio está pensado para vos.", "If these points sound familiar, this service is built for you.")}</p>
+      <div class="svc-need-grid">{_svc_need_cards(s, locale)}</div>
+    </div>
+  </section>
+
+  <section class="svc-section">
+    <div class="svc-wrap">
+      <div class="svc-eyebrow">{_("Proceso", "Process")}</div>
+      <h2>{_("Cómo funciona", "How it works")}</h2>
+      <p class="svc-lead">{_("Un recorrido claro, de punta a punta, con seguimiento en cada etapa.", "A clear end-to-end path, with tracking at every stage.")}</p>
+      <div class="svc-steps">{_svc_process_steps(s, locale)}</div>
+      <p style="margin-top:22px"><a class="svc-btn svc-btn--dark" href="{contact}">{_("Quiero empezar", "I want to start")}</a></p>
+    </div>
+  </section>
+
+  <section class="svc-section" style="background:#fafafa">
+    <div class="svc-wrap svc-split svc-split--flip">
+      <div class="svc-media">
+        <img class="svc-dogear" src="{faq_img}" alt="" width="800" height="640" loading="lazy">
+      </div>
+      <div class="svc-copy">
+        <div class="svc-eyebrow">{_("Cobertura", "Coverage")}</div>
+        <h2>{_("Áreas y destinos de servicio", "Service areas & destinations")}</h2>
+        <p class="svc-lead">{_("Operamos con hubs en Miami y China hacia Latinoamérica.", "We operate hubs in Miami and China into Latin America.")}</p>
+        <ul class="svc-areas-grid">{_svc_areas(locale)}</ul>
+        <a class="svc-areas-link" href="{areas}">{_("Ver presencia global →", "See global presence →")}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="svc-section svc-faq-band">
+    <div class="svc-wrap svc-faq-grid svc-faq">
+      <div class="svc-media">
+        <img class="svc-dogear svc-dogear--tall" src="{overview_img}" alt="" width="720" height="900" loading="lazy">
+      </div>
+      <div>
+        <div class="svc-eyebrow">{_("FAQ", "FAQ")}</div>
+        <h2>{_("Preguntas frecuentes", "Frequently asked questions")}</h2>
+        {_svc_faqs(s, locale, idx)}
+      </div>
+    </div>
+  </section>
+
+  <section class="svc-section svc-midcta">
+    <div class="svc-wrap">
+      <h2>{html.escape(cta)}</h2>
+      <p>{_("Hablá con el equipo WWC y armamos la cotización completa.", "Talk to the WWC team and we’ll build the full quote.")}</p>
+      <div class="svc-cta-row">
+        <a class="svc-btn svc-btn--primary" href="tel:{phone}">{phone_disp}</a>
+        <a class="svc-btn svc-btn--ghost" href="{contact}">{_("Pedir cotización", "Request a quote")}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="svc-section">
+    <div class="svc-wrap svc-form-grid">
+      <div>
+        <div class="svc-eyebrow">{_("Contacto", "Contact")}</div>
+        <h2>{_("Pedí tu cotización", "Request your quote")}</h2>
+        <p class="svc-lead">{_("Completá el formulario y te respondemos a la brevedad.", "Fill out the form and we’ll get back to you shortly.")}</p>
+        <form class="svc-form" action="{contact}" method="get">
+          <div class="svc-form-row">
+            <label>{_("Nombre", "Name")}<input type="text" name="nombre" required autocomplete="name"></label>
+            <label>{_("Email", "Email")}<input type="email" name="email" required autocomplete="email"></label>
+          </div>
+          <div class="svc-form-row">
+            <label>{_("Teléfono", "Phone")}<input type="tel" name="telefono" autocomplete="tel"></label>
+            <label>{_("Servicio", "Service")}<input type="text" name="servicio" value="{html.escape(name)}" readonly></label>
+          </div>
+          <label>{_("Mensaje", "Message")}<textarea name="mensaje" required placeholder="{html.escape(cta)}"></textarea></label>
+          <button class="svc-btn svc-btn--primary" type="submit">{_("Enviar consulta", "Send inquiry")}</button>
+        </form>
+      </div>
+      <div class="svc-media">
+        <img class="svc-dogear svc-dogear--tall" src="{form_img}" alt="" width="720" height="900" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="svc-section" style="background:#fafafa">
+    <div class="svc-wrap">
+      <div class="svc-eyebrow">{_("Más servicios", "More services")}</div>
+      <h2>{_("Servicios relacionados", "Related services")}</h2>
+      <ul class="svc-related">{_svc_related(s, locale, idx)}</ul>
+    </div>
+  </section>
+</div>
 """
     return render(body, locale, svc_url(s),
         title=sf(s, "seo_title", locale), desc=sf(s, "meta", locale),
@@ -1056,7 +1201,7 @@ def build_about(locale="es"):
 
 {cta_band(locale)}
 """
-    return render(body, locale, "nosotros.html",
+    return render(body, locale, "about.html",
         title=_("Nosotros | World Wide Commerce — 20 años de logística", "About Us | World Wide Commerce — 20 Years of Logistics"),
         desc=_("Somos un operador logístico con almacenes propios en Miami y China. Conocé nuestra historia, nuestra infraestructura y cómo trabajamos.",
                "We're a logistics operator with our own warehouses in Miami and China. Learn about our history, our infrastructure and how we work."),
@@ -1089,6 +1234,8 @@ def build_presence(locale="es"):
             ],
             "wa_label": _("WhatsApp Miami", "WhatsApp Miami"),
             "wa_display": SITE["whatsapp_display"],
+            "map_url": "https://maps.google.com/?q=2355+NW+70th+Ave+Unit+D-06,+Miami,+FL+33122",
+            "map_label": _("Ver en Google Maps", "View on Google Maps"),
         },
         {
             "id": "china",
@@ -1108,6 +1255,8 @@ def build_presence(locale="es"):
             ],
             "wa_label": _("WhatsApp China", "WhatsApp China"),
             "wa_display": SITE["whatsapp_china_display"],
+            "map_url": "https://maps.google.com/?q=Shenzhen,+Guangdong,+China",
+            "map_label": _("Ver en Google Maps", "View on Google Maps"),
         },
         {
             "id": "argentina",
@@ -1127,6 +1276,8 @@ def build_presence(locale="es"):
             ],
             "wa_label": _("WhatsApp atención", "WhatsApp support"),
             "wa_display": SITE["whatsapp_display"],
+            "map_url": "https://maps.google.com/?q=Buenos+Aires,+Argentina",
+            "map_label": _("Ver en Google Maps", "View on Google Maps"),
         },
     ]
     cards = ""
@@ -1146,7 +1297,12 @@ def build_presence(locale="es"):
           <p class="wwc-hub__role">{html.escape(h['role'])}</p>
           <p>{html.escape(h['lead'])}</p>
           <ul class="wwc-hub__list">{pts}</ul>
-          <a class="btn-main fx-slide" href="{wa}" target="_blank" rel="noopener" data-hover="{html.escape(h['wa_label'])}"><span>{icon('whatsapp')} {html.escape(h['wa_label'])} · {html.escape(h['wa_display'])}</span></a>
+          <div class="wwc-hub__actions">
+            <a class="wwc-hub__icon" href="{wa}" target="_blank" rel="noopener" aria-label="{html.escape(h['wa_label'])}" title="{html.escape(h['wa_label'] + ' · ' + h['wa_display'])}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+            <a class="wwc-hub__icon" href="{SITE['facebook']}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a class="wwc-hub__icon" href="{SITE['instagram']}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a class="wwc-hub__map" href="{html.escape(h['map_url'])}" target="_blank" rel="noopener"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {html.escape(h['map_label'])}</a>
+          </div>
         </div>
       </article>
 """
@@ -1193,7 +1349,7 @@ def build_presence(locale="es"):
     secondary=(_("WhatsApp China", "WhatsApp China"), wa_link(locale, region="china")),
 )}
 """
-    return render(body, locale, "presencia.html",
+    return render(body, locale, "presence.html",
         title=_("Presencia global: Miami, China y Argentina | WWC",
                 "Global presence: Miami, China and Argentina | WWC"),
         desc=_("Operamos con almacenes en Miami y China y entrega puerta a puerta en Argentina. Una sola cadena logística internacional.",
@@ -1289,7 +1445,7 @@ def build_stores(locale="es"):
   <div class="container">
     <div class="text-center wow fadeInUp wwc-stores-cta">
       <a class="btn-main fx-slide me-2 mb-2" href="{SITE['register_url']}" data-hover="{reg}"><span>{reg}</span></a>
-      <a class="btn-main btn-line fx-slide mb-2" href="{ph('contacto.html', locale)}" data-hover="{_("Cotizá tu carga", "Quote your cargo")}"><span>{_("Cotizá tu carga", "Quote your cargo")}</span></a>
+      <a class="btn-main btn-line fx-slide mb-2" href="{ph('contact.html', locale)}" data-hover="{_("Cotizá tu carga", "Quote your cargo")}"><span>{_("Cotizá tu carga", "Quote your cargo")}</span></a>
     </div>
   </div>
 </section>
@@ -1301,9 +1457,9 @@ def build_stores(locale="es"):
           text=_("Registrate gratis o pedí una cotización de carga. Cualquier duda, estamos para ayudarte.",
                  "Sign up free or request a cargo quote. Any questions, we're here to help."),
           primary=(t(ui, "register_free"), SITE["register_url"]),
-          secondary=(_("Cotizá tu carga", "Quote your cargo"), "contacto.html"))}
+          secondary=(_("Cotizá tu carga", "Quote your cargo"), "contact.html"))}
 """
-    return render(body, locale, "donde-comprar.html",
+    return render(body, locale, "where-to-buy.html",
         title=_("Dónde Comprar en USA, China y Asia | World Wide Commerce",
                 "Where to Shop in the USA, China & Asia | World Wide Commerce"),
         desc=_("Tiendas USA y China, mayoristas 1688/Alibaba con pago en RMB, Asia extendida, tarifas orientativas y pago a proveedores.",
@@ -1400,9 +1556,9 @@ def build_tracking(locale="es"):
     text=_("Escribinos por WhatsApp con tu número de casillero y lo revisamos en el momento.",
            "Message us on WhatsApp with your mailbox number and we'll check it right away."),
     primary=(t(ui, "talk_whatsapp"), wa_link(locale)),
-    secondary=(_("Ir a contacto", "Go to contact"), "contacto.html"))}
+    secondary=(_("Ir a contacto", "Go to contact"), "contact.html"))}
 """
-    return render(body, locale, "rastreo.html",
+    return render(body, locale, "tracking.html",
         title=_("Rastrear Envío | World Wide Commerce", "Track Your Shipment | World Wide Commerce"),
         desc=_("Consultá el estado de tu envío con tu código de seguimiento o tu número de casillero WWC. Seguimiento en tiempo real en cada etapa.",
                "Check your shipment status with your tracking code or WWC mailbox number. Real-time tracking at every stage."),
@@ -1436,9 +1592,9 @@ def build_faq(locale="es"):
     text=_("Escribinos por WhatsApp o mandanos un correo. Contestamos consultas concretas con respuestas concretas.",
            "Message us on WhatsApp or send us an email. We answer specific questions with specific answers."),
     primary=(t(ui, "talk_whatsapp"), wa_link(locale)),
-    secondary=(_("Formulario de contacto", "Contact form"), "contacto.html"))}
+    secondary=(_("Formulario de contacto", "Contact form"), "contact.html"))}
 """
-    return render(body, locale, "preguntas-frecuentes.html",
+    return render(body, locale, "faq.html",
         title=_("Preguntas Frecuentes | World Wide Commerce", "FAQ | World Wide Commerce"),
         desc=_("Respuestas sobre casillero en Miami, consolidación, costos, productos restringidos, compras asistidas, seguimiento y envíos a Argentina.",
                "Answers about your Miami mailbox, consolidation, costs, restricted items, assisted shopping, tracking and shipping to Latin America."),
@@ -1551,7 +1707,7 @@ def build_contact(locale="es"):
   </div>
 </section>
 """
-    return render(body, locale, "contacto.html",
+    return render(body, locale, "contact.html",
         title=_("Contacto | World Wide Commerce — Miami, Asunción, China", "Contact | World Wide Commerce — Miami, Asunción, China"),
         desc=_("Escribinos para cotizar un envío, importar mercadería o consultar por cualquiera de nuestros servicios. Teléfono, WhatsApp, correo y oficinas.",
                "Contact us to quote a shipment, import goods or ask about any of our services. Phone, WhatsApp, email and offices."),
@@ -1559,7 +1715,7 @@ def build_contact(locale="es"):
                    "contact worldwide commerce, quote shipment miami, miami mailbox phone"),
         schema=[breadcrumb_schema(trail, locale), localbiz_schema(locale), {
           "@context": "https://schema.org", "@type": "ContactPage",
-          "url": abs_url(SITE["domain"], "contacto.html", locale),
+          "url": abs_url(SITE["domain"], "contact.html", locale),
           "about": {"@id": SITE["domain"] + "/#organization"}}])
 
 
@@ -1589,7 +1745,7 @@ def build_404(locale="es"):
     <h1>404</h1>
     <p class="lead">{e('not_found.text')}</p>
     <a class="btn-main me-2" href="{ph('index.html', locale)}" data-hover="{e('nav.home')}"><span>{e('not_found.back_home')}</span></a>
-    <a class="btn-main btn-line" href="{ph('contacto.html', locale)}" data-hover="{e('not_found.contact')}"><span>{e('not_found.contact')}</span></a>
+    <a class="btn-main btn-line" href="{ph('contact.html', locale)}" data-hover="{e('not_found.contact')}"><span>{e('not_found.contact')}</span></a>
   </div>
   <div class="de-overlay"></div>
 </section>
@@ -1606,8 +1762,8 @@ def build_thanks(locale="es"):
 <h2>{_("Mientras esperás", "While you wait")}</h2>
 <ul>
 <li><a href="{ph('services.html', locale)}">{_("Conocé los 14 servicios", "Discover the 14 services")}</a> {_("que ofrecemos", "we offer")}</li>
-<li><a href="{ph('donde-comprar.html', locale)}">{_("Mirá dónde podés comprar", "See where you can shop")}</a> {_("con tu casillero", "with your mailbox")}</li>
-<li><a href="{ph('preguntas-frecuentes.html', locale)}">{_("Revisá las preguntas frecuentes", "Check the frequently asked questions")}</a></li>
+<li><a href="{ph('where-to-buy.html', locale)}">{_("Mirá dónde podés comprar", "See where you can shop")}</a> {_("con tu casillero", "with your mailbox")}</li>
+<li><a href="{ph('faq.html', locale)}">{_("Revisá las preguntas frecuentes", "Check the frequently asked questions")}</a></li>
 <li><a href="{SITE['register_url']}">{_("Creá tu cuenta gratis", "Create your free account")}</a> {_("y obtené tu dirección en Miami", "and get your Miami address")}</li>
 </ul>"""
     return build_simple(locale, "gracias", t(ui, "thanks.title"), t(ui, "thanks.seo_title"),
@@ -1726,12 +1882,12 @@ def build_privacy(locale="es"):
 # ══════════════════════════════════════════════════════════════ SEO FILES
 def build_sitemap():
     urls = [("index.html", "1.0", "weekly"), ("services.html", "0.9", "monthly"),
-            ("nosotros.html", "0.7", "monthly"), ("presencia.html", "0.8", "monthly"),
-            ("donde-comprar.html", "0.7", "monthly"),
-            ("rastreo.html", "0.8", "monthly"), ("preguntas-frecuentes.html", "0.7", "monthly"),
-            ("contacto.html", "0.8", "monthly")]
+            ("about.html", "0.7", "monthly"), ("presence.html", "0.8", "monthly"),
+            ("where-to-buy.html", "0.7", "monthly"),
+            ("tracking.html", "0.8", "monthly"), ("faq.html", "0.7", "monthly"),
+            ("contact.html", "0.8", "monthly")]
     urls += [(svc_url(s), "0.85", "monthly") for s in SERVICES]
-    urls += [("terminos.html", "0.3", "yearly"), ("privacidad.html", "0.3", "yearly")]
+    urls += [("terms.html", "0.3", "yearly"), ("privacy.html", "0.3", "yearly")]
     body = ""
     for u, p, cf in urls:
         for loc in LOCALES:
@@ -1752,8 +1908,10 @@ def build_robots():
     return f"""# robots.txt — {SITE['name']}
 User-agent: *
 Allow: /
+Disallow: /thanks
 Disallow: /gracias
 Disallow: /404
+Disallow: /en/thanks
 Disallow: /en/gracias
 Disallow: /en/404
 Disallow: /_build/
@@ -1778,6 +1936,19 @@ def build_htaccess():
     legacy = []
     legacy.append("RewriteRule ^servicios/?$ /services [R=301,L]")
     legacy.append("RewriteRule ^en/servicios/?$ /en/services [R=301,L]")
+    for old, new in [
+        ("nosotros", "about"),
+        ("presencia", "presence"),
+        ("donde-comprar", "where-to-buy"),
+        ("preguntas-frecuentes", "faq"),
+        ("rastreo", "tracking"),
+        ("contacto", "contact"),
+        ("terminos", "terms"),
+        ("privacidad", "privacy"),
+        ("gracias", "thanks"),
+    ]:
+        legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (old, new))
+        legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (old, new))
     for s in SERVICES:
         old = "servicio-%s" % s["slug"]
         new = "services/%s" % s["slug_en"]
@@ -1821,15 +1992,15 @@ def main():
         w("services.html", build_services_index(locale), locale)
         for s in SERVICES:
             w(svc_url(s), build_service(s, locale), locale)
-        w("nosotros.html", build_about(locale), locale)
-        w("presencia.html", build_presence(locale), locale)
-        w("donde-comprar.html", build_stores(locale), locale)
-        w("rastreo.html", build_tracking(locale), locale)
-        w("preguntas-frecuentes.html", build_faq(locale), locale)
-        w("contacto.html", build_contact(locale), locale)
-        w("gracias.html", build_thanks(locale), locale)
-        w("terminos.html", build_terms(locale), locale)
-        w("privacidad.html", build_privacy(locale), locale)
+        w("about.html", build_about(locale), locale)
+        w("presence.html", build_presence(locale), locale)
+        w("where-to-buy.html", build_stores(locale), locale)
+        w("tracking.html", build_tracking(locale), locale)
+        w("faq.html", build_faq(locale), locale)
+        w("contact.html", build_contact(locale), locale)
+        w("thanks.html", build_thanks(locale), locale)
+        w("terms.html", build_terms(locale), locale)
+        w("privacy.html", build_privacy(locale), locale)
         w("404.html", build_404(locale), locale)
 
     w("sitemap.xml", build_sitemap())

@@ -25,73 +25,73 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/nosotros</loc>
+    <loc>https://worldwidecommerce.us/about</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/nosotros</loc>
+    <loc>https://worldwidecommerce.us/en/about</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/presencia</loc>
+    <loc>https://worldwidecommerce.us/presence</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/presencia</loc>
+    <loc>https://worldwidecommerce.us/en/presence</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/donde-comprar</loc>
+    <loc>https://worldwidecommerce.us/where-to-buy</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/donde-comprar</loc>
+    <loc>https://worldwidecommerce.us/en/where-to-buy</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/rastreo</loc>
+    <loc>https://worldwidecommerce.us/tracking</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/rastreo</loc>
+    <loc>https://worldwidecommerce.us/en/tracking</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/preguntas-frecuentes</loc>
+    <loc>https://worldwidecommerce.us/faq</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/preguntas-frecuentes</loc>
+    <loc>https://worldwidecommerce.us/en/faq</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/contacto</loc>
+    <loc>https://worldwidecommerce.us/contact</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/contacto</loc>
+    <loc>https://worldwidecommerce.us/en/contact</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -265,25 +265,25 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/terminos</loc>
+    <loc>https://worldwidecommerce.us/terms</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/terminos</loc>
+    <loc>https://worldwidecommerce.us/en/terms</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/privacidad</loc>
+    <loc>https://worldwidecommerce.us/privacy</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://worldwidecommerce.us/en/privacidad</loc>
+    <loc>https://worldwidecommerce.us/en/privacy</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

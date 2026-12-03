@@ -1,8 +1,10 @@
 # robots.txt — World Wide Commerce
 User-agent: *
 Allow: /
+Disallow: /thanks
 Disallow: /gracias
 Disallow: /404
+Disallow: /en/thanks
 Disallow: /en/gracias
 Disallow: /en/404
 Disallow: /_build/

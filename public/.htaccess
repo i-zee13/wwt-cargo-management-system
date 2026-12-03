@@ -9,9 +9,28 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Legacy Spanish service URLs → English /services/...
+    # Legacy Spanish marketing URLs → English paths
     RewriteRule ^servicios/?$ /services [R=301,L]
     RewriteRule ^en/servicios/?$ /en/services [R=301,L]
+    RewriteRule ^nosotros/?$ /about [R=301,L]
+    RewriteRule ^en/nosotros/?$ /en/about [R=301,L]
+    RewriteRule ^presencia/?$ /presence [R=301,L]
+    RewriteRule ^en/presencia/?$ /en/presence [R=301,L]
+    RewriteRule ^donde-comprar/?$ /where-to-buy [R=301,L]
+    RewriteRule ^en/donde-comprar/?$ /en/where-to-buy [R=301,L]
+    RewriteRule ^preguntas-frecuentes/?$ /faq [R=301,L]
+    RewriteRule ^en/preguntas-frecuentes/?$ /en/faq [R=301,L]
+    RewriteRule ^rastreo/?$ /tracking [R=301,L]
+    RewriteRule ^en/rastreo/?$ /en/tracking [R=301,L]
+    RewriteRule ^contacto/?$ /contact [R=301,L]
+    RewriteRule ^en/contacto/?$ /en/contact [R=301,L]
+    RewriteRule ^terminos/?$ /terms [R=301,L]
+    RewriteRule ^en/terminos/?$ /en/terms [R=301,L]
+    RewriteRule ^privacidad/?$ /privacy [R=301,L]
+    RewriteRule ^en/privacidad/?$ /en/privacy [R=301,L]
+    RewriteRule ^gracias/?$ /thanks [R=301,L]
+    RewriteRule ^en/gracias/?$ /en/thanks [R=301,L]
+    # Legacy Spanish service URLs → English /services/...
     RewriteRule ^servicio-realizamos-tus-compras/?$ /services/we-shop-for-you [R=301,L]
     RewriteRule ^servicio-alquiler-de-almacenamiento/?$ /services/storage-rental [R=301,L]
     RewriteRule ^servicio-servicio-puerta-a-puerta/?$ /services/door-to-door [R=301,L]

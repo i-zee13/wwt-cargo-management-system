@@ -1,0 +1,215 @@
+/* WWC service page standard — tokens mapped once for this site */
+.svc-page{
+  --svc-gutter:clamp(48px,7vw,96px);
+  --svc-pad:clamp(48px,7vw,88px);
+  --svc-accent:#F85C00;
+  --svc-ink:#141414;
+  --svc-dogear:polygon(0 0,calc(100% - 56px) 0,100% 56px,100% 100%,0 100%);
+  --svc-ease:cubic-bezier(.22,1,.36,1);
+  color:var(--svc-ink);
+  background:#fff;
+}
+.svc-page a{color:inherit}
+.svc-page .svc-wrap{
+  padding-left:var(--svc-gutter)!important;
+  padding-right:var(--svc-gutter)!important;
+  max-width:none!important;
+  width:100%;
+  box-sizing:border-box;
+}
+.svc-page .svc-section{padding-top:var(--svc-pad);padding-bottom:var(--svc-pad)}
+.svc-page .svc-eyebrow{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--svc-accent);margin-bottom:14px
+}
+.svc-page .svc-accent{color:var(--svc-accent)}
+.svc-page .svc-lead{font-size:clamp(16px,1.5vw,19px);line-height:1.55;max-width:42rem;opacity:.9}
+.svc-page h1,.svc-page h2,.svc-page h3{color:var(--svc-ink);letter-spacing:-.02em}
+
+/* Full-bleed hero */
+.svc-hero{
+  position:relative;min-height:min(78vh,720px);display:flex;align-items:flex-end;
+  color:#fff;overflow:hidden;background:#101010
+}
+.svc-hero__bg{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  transform:scale(1.04)
+}
+.svc-hero__shade{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,12,16,.35) 0%,rgba(10,12,16,.55) 45%,rgba(10,12,16,.88) 100%)
+}
+.svc-hero__inner{position:relative;z-index:2;padding-top:140px;padding-bottom:clamp(40px,6vw,72px);width:100%}
+.svc-hero h1{color:#fff;font-size:clamp(32px,5.5vw,56px);line-height:1.08;max-width:16ch;margin:0 0 16px}
+.svc-hero .svc-lead{color:rgba(255,255,255,.9)}
+.svc-hero .svc-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-bottom:18px;opacity:.85}
+.svc-hero .svc-crumb a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.svc-hero .svc-crumb .sep{opacity:.5}
+.svc-hero .svc-cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.svc-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 22px;font-size:14px;font-weight:700;text-decoration:none;border:0;cursor:pointer;
+  transition:transform .2s var(--svc-ease),background .2s,color .2s,border-color .2s
+}
+.svc-btn--primary{background:var(--svc-accent);color:#fff}
+.svc-btn--primary:hover{filter:brightness(1.05);color:#fff}
+.svc-btn--ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.svc-btn--ghost:hover{background:#fff;color:var(--svc-ink)}
+.svc-page .svc-btn--dark{background:var(--svc-ink);color:#fff!important}
+.svc-page .svc-btn--dark:hover{background:var(--svc-accent);color:#fff!important}
+.svc-page .svc-btn--primary{color:#fff!important}
+.svc-page a.svc-btn{text-decoration:none}
+
+/* Dog-ear media */
+.svc-dogear{
+  display:block;width:100%;height:100%;min-height:360px;object-fit:cover;
+  clip-path:var(--svc-dogear);-webkit-clip-path:var(--svc-dogear)
+}
+.svc-dogear--tall{min-height:560px}
+.svc-media{position:relative;overflow:hidden}
+
+/* Split layouts */
+.svc-split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:center}
+.svc-split--flip{grid-template-columns:.95fr 1.05fr}
+.svc-split--flip > .svc-media{order:2}
+.svc-split--flip > .svc-copy{order:1}
+@media (max-width:899px){
+  .svc-split,.svc-split--flip{grid-template-columns:1fr}
+  .svc-split--flip > .svc-media,.svc-split--flip > .svc-copy{order:initial}
+  .svc-dogear--tall{min-height:360px}
+}
+
+/* Overview inline textual links — L→R bg fill */
+.svc-inline-link{
+  position:relative;display:inline;padding:0 .15em;text-decoration:none;color:var(--svc-ink);
+  background-image:linear-gradient(var(--svc-accent),var(--svc-accent));
+  background-repeat:no-repeat;background-size:0% 100%;background-position:left center;
+  transition:background-size .45s var(--svc-ease),color .3s
+}
+.svc-inline-link:hover{background-size:100% 100%;color:#fff}
+
+/* Need cards — L→R bg fill */
+.svc-need-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+@media (max-width:899px){.svc-need-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.svc-need-grid{grid-template-columns:1fr}}
+.svc-need-card{
+  position:relative;overflow:hidden;padding:28px 24px;border:1px solid rgba(20,20,20,.12);
+  background:#fff;min-height:180px;isolation:isolate
+}
+.svc-need-card::before{
+  content:"";position:absolute;inset:0;z-index:0;background:var(--svc-accent);
+  transform:scaleX(0);transform-origin:left center;transition:transform .55s var(--svc-ease)
+}
+.svc-need-card:hover::before{transform:scaleX(1)}
+.svc-need-card > *{position:relative;z-index:1;transition:color .35s}
+.svc-need-card .svc-need-icon{color:var(--svc-accent);font-size:22px;margin-bottom:14px;transition:color .35s}
+.svc-need-card h3{font-size:18px;margin:0 0 8px}
+.svc-need-card p{margin:0;font-size:14px;line-height:1.45;opacity:.85}
+.svc-need-card:hover,.svc-need-card:hover h3,.svc-need-card:hover p,.svc-need-card:hover .svc-need-icon{color:#fff}
+
+/* Process */
+.svc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px;counter-reset:svcstep}
+@media (max-width:899px){.svc-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.svc-steps{grid-template-columns:1fr}}
+.svc-step{padding:22px 20px;border-top:3px solid var(--svc-accent);background:#f7f7f7}
+.svc-step::before{
+  counter-increment:svcstep;content:counter(svcstep, decimal-leading-zero);
+  display:block;font-size:13px;font-weight:800;color:var(--svc-accent);margin-bottom:10px;letter-spacing:.06em
+}
+.svc-step h3{font-size:17px;margin:0 0 8px}
+.svc-step p{margin:0;font-size:14px;line-height:1.45;opacity:.85}
+
+/* Areas */
+.svc-areas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:22px 0 18px;padding:0;list-style:none}
+.svc-areas-grid li{font-size:15px;font-weight:600;padding:8px 0;border-bottom:1px solid rgba(20,20,20,.08)}
+.svc-areas-link{
+  display:inline-block;font-weight:700;text-decoration:none;
+  background-image:linear-gradient(90deg,var(--svc-accent),var(--svc-accent));
+  background-repeat:no-repeat;background-position:left center;background-size:0% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:var(--svc-ink);
+  transition:background-size .45s var(--svc-ease),-webkit-text-fill-color .35s
+}
+.svc-areas-link:hover{
+  background-size:100% 100%;
+  -webkit-text-fill-color:transparent
+}
+.svc-areas-link::before{display:none!important}
+
+/* FAQ — dark band, orange open row, bordered answer, slow height toggle */
+.svc-faq-band{background:#101010;color:#fff}
+.svc-faq-band h2,.svc-faq-band .svc-eyebrow{color:#fff}
+.svc-faq-band .svc-eyebrow{color:var(--svc-accent)}
+.svc-faq-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:899px){.svc-faq-grid{grid-template-columns:1fr}}
+.svc-faq details{
+  border:0;overflow:visible;margin:0 0 8px;border:1px solid transparent
+}
+.svc-faq details[open]{
+  border-color:var(--svc-accent)
+}
+.svc-faq summary{
+  position:relative;list-style:none;cursor:pointer;
+  padding:18px 48px 18px 16px;font-weight:600;font-size:17px;line-height:1.35;
+  color:#fff;border-bottom:1px solid rgba(255,255,255,.35);
+  isolation:isolate;overflow:hidden;transition:border-color .35s linear
+}
+.svc-faq summary::-webkit-details-marker{display:none}
+.svc-faq summary::before{
+  content:"";position:absolute;inset:0;z-index:0;background:var(--svc-accent);
+  transform:scaleX(0);transform-origin:left center;transition:transform .55s var(--svc-ease)
+}
+.svc-faq summary::after{
+  content:"\f107";font-family:"Font Awesome 6 Free";font-weight:900;
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:2;
+  font-size:15px;color:#fff
+}
+.svc-faq summary:hover::before,
+.svc-faq details[open] summary::before{transform:scaleX(1)}
+.svc-faq details[open] summary{border-bottom-color:transparent;color:#fff}
+.svc-faq details[open] summary::after{content:"\f105"}
+.svc-faq summary > span{position:relative;z-index:1}
+.svc-faq .svc-faq__body{height:0;opacity:0;overflow:hidden}
+.svc-faq .svc-faq__body > div{min-height:0}
+.svc-faq .svc-faq__body p{
+  margin:0;padding:16px 18px 18px;font-size:15px;line-height:1.55;color:rgba(255,255,255,.92);
+  border-bottom:2px solid var(--svc-accent);background:transparent
+}
+
+/* Mid CTA */
+.svc-midcta{background:var(--svc-ink);color:#fff}
+.svc-midcta h2{color:#fff;margin:0 0 12px;font-size:clamp(26px,3.5vw,40px);max-width:18ch}
+.svc-midcta p{color:rgba(255,255,255,.85);max-width:40rem;margin:0 0 22px}
+.svc-midcta .svc-cta-row .svc-btn--ghost{border-color:rgba(255,255,255,.45)}
+
+/* Form */
+.svc-form-grid{display:grid;grid-template-columns:1fr .95fr;gap:clamp(24px,4vw,56px);align-items:stretch}
+@media (max-width:899px){.svc-form-grid{grid-template-columns:1fr}}
+.svc-form{display:grid;gap:14px;margin:0}
+.svc-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.svc-form input,.svc-form textarea,.svc-form select{
+  width:100%;padding:12px 14px;border:1px solid rgba(20,20,20,.18);background:#fff;
+  font:inherit;color:var(--svc-ink)
+}
+.svc-form textarea{min-height:120px;resize:vertical}
+.svc-form .svc-form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.svc-form .svc-form-row{grid-template-columns:1fr}}
+
+/* Related — L→R bg fill */
+.svc-related{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px}
+.svc-related a{
+  position:relative;display:block;padding:18px 20px;border:1px solid rgba(20,20,20,.12);
+  text-decoration:none;font-weight:700;overflow:hidden;isolation:isolate
+}
+.svc-related a::before{
+  content:"";position:absolute;inset:0;z-index:0;background:var(--svc-accent);
+  transform:scaleX(0);transform-origin:left center;transition:transform .55s var(--svc-ease)
+}
+.svc-related a:hover::before{transform:scaleX(1)}
+.svc-related a span{position:relative;z-index:1;transition:color .35s}
+.svc-related a:hover span{color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  .svc-need-card::before,.svc-faq summary::before,.svc-related a::before,
+  .svc-inline-link,.svc-areas-link,.svc-faq .svc-faq__body{transition:none!important}
+}

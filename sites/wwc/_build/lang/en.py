@@ -111,8 +111,8 @@ HOME = {
         },
     ],
     "photos": [
-        {"img": "s1.webp", "href": "rastreo.html", "title": "Real-time tracking", "badge": ""},
-        {"img": "s2.webp", "href": "nosotros.html", "title": "Fixed pricing, no surprises", "badge": "20+"},
+        {"img": "s1.webp", "href": "tracking.html", "title": "Real-time tracking", "badge": ""},
+        {"img": "s2.webp", "href": "about.html", "title": "Fixed pricing, no surprises", "badge": "20+"},
         {"img": "s3.webp", "href": "services/import-export.html", "title": "Customs and documentation", "badge": ""},
     ],
     "years_label": "Years of experience",
@@ -141,7 +141,7 @@ HOME = {
     "gallery": [
         {"img": "l1.webp", "href": "services/we-shop-for-you.html", "title": "Shopping in the USA and China"},
         {"img": "l3.webp", "href": "services/import-export.html", "title": "Customs and compliance"},
-        {"img": "l2.webp", "href": "rastreo.html", "title": "Cargo tracking"},
+        {"img": "l2.webp", "href": "tracking.html", "title": "Cargo tracking"},
     ],
     "faq": {
         "subtitle": "Frequently asked questions",

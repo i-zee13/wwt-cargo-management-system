@@ -13,13 +13,13 @@ from widgets import asia_entity_block
 NAV_KEYS = {
     "index.html": "home",
     "services.html": "services",
-    "nosotros.html": "about",
-    "presencia.html": "presence",
-    "donde-comprar.html": "stores",
-    "donde-comprar.html#pago-proveedores": "pago",
-    "rastreo.html": "tracking",
-    "preguntas-frecuentes.html": "faq",
-    "contacto.html": "contact",
+    "about.html": "about",
+    "presence.html": "presence",
+    "where-to-buy.html": "stores",
+    "where-to-buy.html#pago-proveedores": "pago",
+    "tracking.html": "tracking",
+    "faq.html": "faq",
+    "contact.html": "contact",
 }
 
 ROBOTS_DEFAULT = "index,follow,max-image-preview:large"
@@ -168,7 +168,8 @@ def head(locale="es", *, title, desc, url="index.html", keywords="", og_type="we
 <link rel="stylesheet" href="{a('assets/lx/css/coloring.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/scheme-01.css')}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=22">{schema_html}
+<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=24">
+<link rel="stylesheet" href="{a('assets/lx/css/svc-page.css')}?v=3">{schema_html}
 </head>
 <body>
 <a class="skip-link" href="#content">{html.escape(t(ui, 'skip_content'))}</a>
@@ -180,7 +181,7 @@ def head(locale="es", *, title, desc, url="index.html", keywords="", og_type="we
 
 # ══════════════════════════════════════════════════════════════ HEADER
 def _nav_href(href, locale):
-    """Support hash links like donde-comprar.html#pago-proveedores."""
+    """Support hash links like where-to-buy.html#pago-proveedores."""
     if "#" in href:
         base, frag = href.split("#", 1)
         return html.escape(page_href(base, locale) + "#" + frag)
@@ -266,24 +267,25 @@ def footer(locale="es", current_file="index.html"):
     wa = wa_link(loc)
     company = [
         ("index.html", e("nav.home")),
-        ("nosotros.html", e("nav.about")),
-        ("presencia.html", e("nav.presence")),
-        ("donde-comprar.html", e("nav.stores")),
-        ("rastreo.html", e("nav.tracking")),
-        ("preguntas-frecuentes.html", e("nav.faq")),
-        ("contacto.html", e("nav.contact")),
-        ("terminos.html", e("footer.terms")),
-        ("privacidad.html", e("footer.privacy")),
+        ("about.html", e("nav.about")),
+        ("presence.html", e("nav.presence")),
+        ("where-to-buy.html", e("nav.stores")),
+        ("tracking.html", e("nav.tracking")),
+        ("faq.html", e("nav.faq")),
+        ("contact.html", e("nav.contact")),
+        ("terms.html", e("footer.terms")),
+        ("privacy.html", e("footer.privacy")),
     ]
     company_links = "\n".join(
         '                                        <li><a href="%s">%s</a></li>' % (ph(f), label)
         for f, label in company)
     scripts = "\n".join(
         '<script src="%s"></script>' % html.escape(
-            asset(p, loc) + ("?v=22" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else "")
+            asset(p, loc) + ("?v=22" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else ("?v=3" if p.endswith("svc-page.js") else ""))
         ) for p in (
             "assets/lx/js/plugins.js", "assets/lx/js/designesia.js", "assets/lx/js/swiper.js",
-            "assets/lx/js/custom-swiper-1.js", "assets/lx/js/custom-marquee.js", "assets/js/wwc.js"))
+            "assets/lx/js/custom-swiper-1.js", "assets/lx/js/custom-marquee.js",
+            "assets/js/wwc.js", "assets/js/svc-page.js"))
     return f"""        </div>
 
         <footer class="text-light section-dark">

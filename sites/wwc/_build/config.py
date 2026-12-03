@@ -68,13 +68,13 @@ OFFICES = [
 NAV = [
     {"label": "Inicio", "href": "index.html"},
     {"label": "Servicios", "href": "services.html", "children": "SERVICES"},
-    {"label": "Nosotros", "href": "nosotros.html"},
-    {"label": "Presencia", "href": "presencia.html"},
-    {"label": "Dónde comprar", "href": "donde-comprar.html"},
-    {"label": "Pago a proveedores", "href": "donde-comprar.html#pago-proveedores", "nav_key": "pago"},
-    {"label": "Rastreo", "href": "rastreo.html"},
-    {"label": "Preguntas", "href": "preguntas-frecuentes.html"},
-    {"label": "Contacto", "href": "contacto.html"},
+    {"label": "Nosotros", "href": "about.html"},
+    {"label": "Presencia", "href": "presence.html"},
+    {"label": "Dónde comprar", "href": "where-to-buy.html"},
+    {"label": "Pago a proveedores", "href": "where-to-buy.html#pago-proveedores", "nav_key": "pago"},
+    {"label": "Rastreo", "href": "tracking.html"},
+    {"label": "Preguntas", "href": "faq.html"},
+    {"label": "Contacto", "href": "contact.html"},
 ]
 
 # ---------------------------------------------------------------- 4-step flow

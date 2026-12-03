@@ -42,7 +42,7 @@ def route_quote_widget(locale="es", compact=False):
             html.escape(d["en"] if get_locale(locale).code == "en" else d["es"]),
         ) for d in DESTINATIONS)
     matrix = quote_matrix("en" if get_locale(locale).code == "en" else "es")
-    contact = _ph("contacto.html", locale)
+    contact = _ph("contact.html", locale)
     cls = "wwc-route-quote" + (" wwc-route-quote--compact" if compact else "")
     return f"""
 <div class="{cls}" data-wwc-route-quote>
@@ -199,7 +199,7 @@ def world_map_svg(locale="es"):
 
 def pago_teaser(locale="es"):
     _ = _tr(locale)
-    href = _ph("donde-comprar.html", locale) + "#pago-proveedores"
+    href = _ph("where-to-buy.html", locale) + "#pago-proveedores"
     return f"""
 <section class="wwc-pago-teaser">
   <div class="container">
@@ -267,7 +267,7 @@ def destination_cards(locale="es"):
     for i, c in enumerate(DEST_CARDS):
         name = c["en"] if en else c["es"]
         text = c["text_en"] if en else c["text_es"]
-        href = _ph("contacto.html", locale) + "?destino=" + c["id"]
+        href = _ph("contact.html", locale) + "?destino=" + c["id"]
         cards += f"""
       <a class="wwc-dest-card wow fadeInUp" href="{href}" data-wow-delay=".{i % 5}s">
         <span class="wwc-dest-card__flag" aria-hidden="true">{c['flag']}</span>
@@ -275,7 +275,7 @@ def destination_cards(locale="es"):
         <p>{html.escape(text)}</p>
         <span class="wwc-dest-card__cta">{_("Cotizar este destino", "Quote this destination")} →</span>
       </a>"""
-    pago_href = _ph("donde-comprar.html", locale) + "#pago-proveedores"
+    pago_href = _ph("where-to-buy.html", locale) + "#pago-proveedores"
     cards += f"""
       <a class="wwc-dest-card wwc-dest-card--pago wow fadeInUp" href="{pago_href}">
         <span class="wwc-dest-card__flag" aria-hidden="true">💳</span>
