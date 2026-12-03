@@ -483,19 +483,20 @@ Route::fallback(function () {
     }
 
     foreach ([$path.'.html', $path, $path.'/index.html'] as $rel) {
-        $full = realpath($base.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel));
-        if (
-            $full
-            && str_starts_with($full, $base)
-            && is_file($full)
-            && str_ends_with(strtolower($full), '.html')
-        ) {
-            return response(
-                file_get_contents($full),
-                200,
-                ['Content-Type' => 'text/html; charset=UTF-8']
-            );
+        $candidate = $base.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
+        $full = realpath($candidate);
+        if ($full === false || !is_file($full) || !str_ends_with(strtolower($full), '.html')) {
+            continue;
         }
+        // Allow files under sites/wwc even when reached via symlinks.
+        if (!str_starts_with($full, $base) && !str_contains($full, DIRECTORY_SEPARATOR.'sites'.DIRECTORY_SEPARATOR.'wwc'.DIRECTORY_SEPARATOR)) {
+            continue;
+        }
+        return response(
+            file_get_contents($full),
+            200,
+            ['Content-Type' => 'text/html; charset=UTF-8']
+        );
     }
 
     $notFound = $base.DIRECTORY_SEPARATOR.'404.html';
