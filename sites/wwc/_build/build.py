@@ -1339,8 +1339,8 @@ def build_presence(locale="es"):
         _("Una sola operación entre Miami, China y Argentina — almacenes propios en origen y entrega confiable en destino.",
           "One operation across Miami, China and Argentina — our own warehouses at origin and reliable delivery at destination."),
         trail, locale,
-        bg="assets/lx/img/stock/warehouse-operations.webp",
-        extra_class="wwc-hero-port m-3 rounded-1 sm-mt-90",
+        bg="assets/lx/img/hero-track.webp",
+        extra_class="wwc-hero-track m-3 rounded-1 sm-mt-90",
     ) + f"""
 <section class="pt-50 pb-20">
   <div class="container">

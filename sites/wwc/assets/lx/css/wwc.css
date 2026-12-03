@@ -214,17 +214,13 @@ footer .subfooter{
 }
 
 #subheader{background-size:cover;background-position:center;padding:170px 0 90px}
-/* Orange bottom → top wash (LogiXpress-style) on inner page heroes */
+/* Dark from top (text contrast) + orange from bottom (brand wash) */
 #subheader .de-overlay,
 #subheader.wwc-page-hero .de-overlay{
   opacity:1!important;
-  background:linear-gradient(
-    to top,
-    rgba(248,92,0,.92) 0%,
-    rgba(248,92,0,.55) 28%,
-    rgba(248,92,0,.18) 52%,
-    rgba(8,10,14,.42) 100%
-  )!important
+  background:
+    linear-gradient(to bottom,rgba(8,10,14,.58) 0%,rgba(8,10,14,.22) 38%,rgba(8,10,14,0) 58%),
+    linear-gradient(to top,rgba(248,92,0,.92) 0%,rgba(248,92,0,.55) 28%,rgba(248,92,0,.14) 55%,rgba(248,92,0,0) 72%)!important
 }
 #subheader.wwc-hero-port{background-position:center 40%}
 #subheader.wwc-hero-team{background-position:center 42%}
