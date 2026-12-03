@@ -73,6 +73,7 @@ Route::group(['middleware' => ['lang_set']], function () {
         $host = strtolower((string) request()->getHost());
         $portalHost = strtolower((string) (parse_url((string) config('app.portal_url'), PHP_URL_HOST) ?: ''));
         $clientHost = strtolower((string) (parse_url((string) config('app.client_url'), PHP_URL_HOST) ?: ''));
+        $marketingHost = strtolower((string) (parse_url((string) config('app.marketing_url'), PHP_URL_HOST) ?: ''));
 
         // portal.wwt.com.py → admin login
         if ($portalHost !== '' && $host === $portalHost) {
@@ -82,6 +83,25 @@ Route::group(['middleware' => ['lang_set']], function () {
         // client.wwt.com.py → customer login
         if ($clientHost !== '' && $host === $clientHost) {
             return redirect('/customer-login');
+        }
+
+        // Primary marketing domain (wwt.com.py): "/" is the public site, not a portal login.
+        // Netlify/cPanel docroot normally serves front-end/out; if Laravel still receives "/",
+        // serve a deployed marketing index when present (no redirect loop).
+        if ($marketingHost !== '' && $host === $marketingHost) {
+            foreach ([
+                public_path('index.html'),
+                public_path('marketing/index.html'),
+                base_path('front-end/out/index.html'),
+            ] as $marketingIndex) {
+                if (is_file($marketingIndex)) {
+                    return response(
+                        file_get_contents($marketingIndex),
+                        200,
+                        ['Content-Type' => 'text/html; charset=UTF-8']
+                    );
+                }
+            }
         }
 
         // Other hosts (local / unknown): customer login
