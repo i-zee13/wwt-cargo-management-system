@@ -18,9 +18,10 @@ SITE = {
     "whatsapp_china": "8619854566405",
     "whatsapp_china_display": "+86 198 5456 6405",
     "email": "clientes@worldwidecommerce.us",
-    "tracking_url": "https://wwcsys.worldwidecommerce.us",
-    "register_url": "https://worldwidecommerce.us/registro-wwc/",
-    "login_url": "https://worldwidecommerce.us/ingreso",
+    # Same-host Laravel paths (follow APP_URL / current domain — change APP_URL on go-live).
+    "tracking_url": "/",
+    "register_url": "/customer-register",
+    "login_url": "/customer-login",
     "facebook": "https://www.facebook.com/worldwidecommerce",
     "instagram": "https://www.instagram.com/worldwidecommerce",
     "founded": "2004",
