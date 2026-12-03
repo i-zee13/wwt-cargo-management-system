@@ -704,7 +704,7 @@ a.btn.btn--ghost,button.btn.btn--ghost{
 .wwc-regions__eyebrow{
   color:var(--primary-color);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px
 }
-.wwc-regions__body h2{margin:0 0 10px;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.02em}
+.wwc-regions__body h2{margin:0 0 10px;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.02em;color:#fff!important}
 .wwc-regions__body>p{margin:0 0 18px;color:rgba(255,255,255,.82);line-height:1.55;font-size:15px}
 .wwc-regions__hubs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
 .wwc-regions__hub{
