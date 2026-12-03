@@ -20,11 +20,36 @@
         if (!valid && ok) { f.focus(); ok = false; }
       });
       e.preventDefault();
-      if (ok) window.location.href = "gracias.html";
+      if (ok) window.location.href = "/thanks";
     });
   }
   var y = new Date().getFullYear();
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = y; });
+
+  /* Smart sticky header: hide on scroll down, show on scroll up */
+  (function () {
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+    var delta = 8;
+    function apply() {
+      var y = window.scrollY || 0;
+      if (y < 80) {
+        document.documentElement.classList.remove("wwc-nav-hide");
+      } else if (y - lastY > delta) {
+        document.documentElement.classList.add("wwc-nav-hide");
+      } else if (lastY - y > delta) {
+        document.documentElement.classList.remove("wwc-nav-hide");
+      }
+      lastY = y;
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        window.requestAnimationFrame(apply);
+        ticking = true;
+      }
+    }, { passive: true });
+  })();
 
   /* Origen / Destino quote widget */
   document.querySelectorAll("[data-wwc-route-quote]").forEach(function (box) {

@@ -131,7 +131,8 @@ div#logo img{
 .wwc-topbar .wwc-lang a.active,.wwc-topbar .wwc-lang a:hover{
   background:var(--primary-color);border-color:var(--primary-color);color:#fff
 }
-#wrapper{padding-top:var(--wwc-topbar-h)}
+html,body{background:#101010}
+#wrapper{padding-top:var(--wwc-topbar-h);margin-bottom:0;padding-bottom:0}
 .wwc-header-stick{position:relative;z-index:1001;height:0;background:transparent}
 /* Main nav: transparent over hero */
 .wwc-header-stick>header,
@@ -141,7 +142,8 @@ div#logo img{
   top:0;left:0;width:100%;
   margin:0!important;padding-top:8px!important;
   background:transparent!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),background .2s ease,padding .2s ease
 }
 .wwc-header-stick .de-flex{align-items:center;min-height:64px}
 /* Dropdown: black header hid the gap; transparent showed hero through link padding */
@@ -160,20 +162,43 @@ div#logo img{
   top:var(--wwc-topbar-h)!important;
   left:0;width:100%;
   background:#101010!important;
-  padding-top:0!important
+  padding-top:0!important;
+  margin-top:0!important
 }
-/* Theme designesia.js adds .scroll-down (margin-top:-90px) and hides the nav on scroll — keep header visible */
+/* Smart sticky: hide on scroll down, show on scroll up */
+.wwc-topbar{
+  transition:transform .32s cubic-bezier(.22,1,.36,1)
+}
+html.wwc-nav-hide .wwc-topbar{
+  transform:translateY(-100%)
+}
+html.wwc-nav-hide .wwc-header-stick>header.smaller,
+html.wwc-nav-hide .wwc-header-stick>header.header-mobile{
+  transform:translateY(calc(-100% - var(--wwc-topbar-h)))!important;
+  margin-top:0!important
+}
 .wwc-header-stick>header.scroll-down,
-.wwc-header-stick>header.nav-up,
-.wwc-header-stick>header.scroll-down.smaller,
-.wwc-header-stick>header.nav-up.smaller{
-  margin-top:0!important;transform:none!important
+.wwc-header-stick>header.nav-up{
+  margin-top:0!important
 }
 .wwc-header-stick>header.header-mobile{
   position:fixed!important;
   top:var(--wwc-topbar-h)!important;
-  background:#101010!important
+  background:#101010!important;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),background .2s ease
 }
+/* Kill white strip after dark footer */
+footer.section-dark,
+footer.text-light{
+  margin-bottom:0!important;
+  padding-bottom:0!important
+}
+footer .subfooter{
+  margin-top:36px;
+  margin-bottom:0;
+  padding:18px 0 22px
+}
+#content>section.mx-3.mb-3:last-of-type{margin-bottom:0!important}
 /* White strip between topbar and hero (m-3 / sm-mt-90) */
 #content>section.m-3{margin-top:0!important}
 #content>section.sm-mt-90{margin-top:0!important}
