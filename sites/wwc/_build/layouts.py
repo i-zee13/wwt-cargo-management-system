@@ -163,7 +163,7 @@ def head(locale="es", *, title, desc, url="index.html", keywords="", og_type="we
 <link rel="stylesheet" href="{a('assets/lx/css/bootstrap.min.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/plugins.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/swiper.css')}">
-<link rel="stylesheet" href="{a('assets/lx/css/swiper-custom-1.css')}">
+<link rel="stylesheet" href="{a('assets/lx/css/swiper-custom-1.css')}?v=23">
 <link rel="stylesheet" href="{a('assets/lx/css/style.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/coloring.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/scheme-01.css')}">
