@@ -405,20 +405,12 @@ def build_home(locale="es"):
                             </a>
                         </div>"""
 
-    # Four services with photo cards (stable daily rotation, unique photos)
+    # Four services with photo cards (stable daily rotation)
     _rng = random.Random(TODAY)
     _home_svcs = _rng.sample(list(SERVICES), 4)
-    _used_photos = set()
-    _fallback = list(SVC_SUPPORT_IMGS)
     svc_html = ""
     for i, s in enumerate(_home_svcs):
-        photo = SVC_HERO_BY_SLUG.get(s["slug"], _fallback[i % len(_fallback)])
-        if photo in _used_photos:
-            for cand in _fallback:
-                if cand not in _used_photos:
-                    photo = cand
-                    break
-        _used_photos.add(photo)
+        photo = SVC_HERO_BY_SLUG.get(s["slug"], SVC_SUPPORT_IMGS[i % len(SVC_SUPPORT_IMGS)])
         blurb = html.escape(sf(s, "blurb", locale))
         if len(blurb) > 140:
             blurb = blurb[:137].rstrip() + "…"
@@ -559,6 +551,9 @@ def build_home(locale="es"):
                         </div>
                     </div>
                     <div class="row g-4 gx-5">{svc_html}</div>
+                    <div class="text-center mt-4">
+                        <a class="btn-main" href="{ph('services.html', locale)}" data-hover="{html.escape(sv['button'])}"><span>{html.escape(sv['button'])}</span></a>
+                    </div>
                 </div>
             </section>
 
@@ -1438,9 +1433,7 @@ def build_stores(locale="es"):
         _("Dónde comprar con tu casillero WWC", "Where to shop with your WWC mailbox"),
         _("Usá tu dirección de Miami o de China como domicilio de entrega en cualquiera de estas tiendas. Y en miles más: la lista es orientativa, no un límite.",
           "Use your Miami or China address as the delivery address at any of these stores. And thousands more: the list is a guide, not a limit."),
-        trail, locale,
-        bg="assets/lx/img/stock/packing-tape.webp",
-        extra_class="m-3 rounded-1 sm-mt-90",
+        trail, locale
     ) + f"""
 <section class="wwc-route-section pt-40">
   <div class="container">
@@ -1614,9 +1607,7 @@ def build_faq(locale="es"):
         _("Preguntas frecuentes", "Frequently asked questions"),
         _("Las consultas que más recibimos, respondidas sin vueltas. Si falta la tuya, escribinos y la agregamos.",
           "The questions we get most, answered straight. If yours is missing, write to us and we'll add it."),
-        trail, locale,
-        bg="assets/lx/img/stock/tracking-phone.webp",
-        extra_class="m-3 rounded-1 sm-mt-90",
+        trail, locale
     ) + f"""
 <section class="section">
   <div class="container container-narrow">
