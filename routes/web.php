@@ -436,3 +436,50 @@ Route::group(['middleware' => ['lang_set']], function () {
 
 });
 
+// Marketing HTML pages from sites/wwc (menu: /servicios, /nosotros, /en/..., etc.)
+Route::fallback(function () {
+    $path = trim(request()->path(), '/');
+    if ($path === '' || str_contains($path, '..')) {
+        abort(404);
+    }
+
+    $first = explode('/', $path)[0];
+    $blocked = [
+        'admin', 'api', 'login', 'logout', 'mylogin', 'up', 'sanctum', 'broadcasting',
+        'customer-login', 'customer-register', 'customer-mylogin', 'customer-logout',
+        'customer-home', 'customer-packages', 'customer-index', 'customer-profile',
+        'js', 'storage', 'barcodes', 'livewire', 'vendor',
+    ];
+    if (in_array($first, $blocked, true) || str_starts_with($first, 'customer-')) {
+        abort(404);
+    }
+
+    $base = realpath(base_path('sites/wwc'));
+    if ($base === false) {
+        abort(404);
+    }
+
+    foreach ([$path.'.html', $path, $path.'/index.html'] as $rel) {
+        $full = realpath($base.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel));
+        if (
+            $full
+            && str_starts_with($full, $base)
+            && is_file($full)
+            && str_ends_with(strtolower($full), '.html')
+        ) {
+            return response(
+                file_get_contents($full),
+                200,
+                ['Content-Type' => 'text/html; charset=UTF-8']
+            );
+        }
+    }
+
+    $notFound = $base.DIRECTORY_SEPARATOR.'404.html';
+    if (is_file($notFound)) {
+        return response(file_get_contents($notFound), 404, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    abort(404);
+});
+
