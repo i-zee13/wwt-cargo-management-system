@@ -1,0 +1,41 @@
+---
+description: WWC marketing service page URL, content, and build standard
+globs:
+  - sites/wwc/**/*
+  - sites/wwc/_build/services.py
+  - sites/wwc/_build/build.py
+  - sites/wwc/_build/layouts.py
+alwaysApply: false
+---
+
+# WWC service page standard
+
+## URLs (English, SEO)
+
+- Index: `/services` (file `services.html`)
+- Detail: `/services/{slug_en}` (file `services/{slug_en}.html`)
+- English locale: `/en/services` and `/en/services/{slug_en}`
+- Never use Spanish paths like `/servicios` or `/servicio-*` for new pages
+- Keep 301 redirects from legacy Spanish URLs in `routes/web.php` and `public/.htaccess`
+
+## Source of truth
+
+- Content + slugs: `sites/wwc/_build/services.py`
+- URL helper: `svc_url()` in `sites/wwc/_build/layouts.py` → `services/{slug_en}.html`
+- Rebuild: `cd sites/wwc/_build && python3 build.py`
+- Do not hand-edit generated HTML under `sites/wwc/services/` unless rebuilding after
+
+## Required fields per service
+
+Spanish base entry: `slug`, `nav`, `h1`, `seo_title`, `meta`, `kw`, `icon`, `blurb`, `intro`, `benefits`, `sections`, `cta`, `new`
+
+English merge (`SERVICES_EN`): `slug_en`, `nav_en`, `h1_en`, `seo_title_en`, `meta_en`, `blurb_en`, `intro_en`, `benefits_en`, `cta_en`
+
+`slug_en` must be lowercase kebab-case English (e.g. `storage-rental`, `door-to-door`).
+
+## Page behavior
+
+- One H1, unique title/meta, canonical + hreflang
+- Root-absolute links/assets (`/services/...`, `/assets/...`) so nested URLs work
+- Expose pages via `public/services` symlink (and clean-URL rewrite in `public/.htaccess`)
+- After adding/changing a service: rebuild, keep `public/services` symlink, commit on `mercalo`
