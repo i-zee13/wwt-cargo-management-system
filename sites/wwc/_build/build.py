@@ -7,7 +7,7 @@ Output: ES pages in the project root, EN pages in en/, plus sitemap.xml / robots
 
 Everything comes from config.py, services.py, content_en.py, lang/*.py and layouts.py.
 """
-import os, sys, json, datetime, html, re
+import os, sys, json, datetime, html, re, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -405,15 +405,25 @@ def build_home(locale="es"):
                             </a>
                         </div>"""
 
-    icons = ["1.png", "2.png", "3.png", "4.png"]
+    # Four services with photo cards (stable daily rotation)
+    _rng = random.Random(TODAY)
+    _home_svcs = _rng.sample(list(SERVICES), 4)
     svc_html = ""
-    for i, s in enumerate(SERVICES[:4]):
+    for i, s in enumerate(_home_svcs):
+        photo = SVC_HERO_BY_SLUG.get(s["slug"], SVC_SUPPORT_IMGS[i % len(SVC_SUPPORT_IMGS)])
+        blurb = html.escape(sf(s, "blurb", locale))
+        if len(blurb) > 140:
+            blurb = blurb[:137].rstrip() + "…"
         svc_html += f"""
                         <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay=".{i}s">
-                            <a href="{ph(svc_url(s), locale)}" class="d-block hover relative">
-                                <img src="{img('assets/lx/img/' + icons[i], locale)}" class="w-70px mb-3 hover-jello infinite" alt="">
-                                <h4>{html.escape(svc_name(s, locale))}</h4>
-                                <p>{html.escape(sf(s, 'blurb', locale))}</p>
+                            <a href="{ph(svc_url(s), locale)}" class="wwc-home-svc d-block hover relative text-light">
+                                <div class="wwc-home-svc__media">
+                                    <img src="{img('assets/lx/img/' + photo, locale)}" alt="" width="640" height="480" loading="lazy">
+                                </div>
+                                <div class="wwc-home-svc__body">
+                                    <h4>{html.escape(svc_name(s, locale))}</h4>
+                                    <p>{blurb}</p>
+                                </div>
                             </a>
                         </div>"""
 

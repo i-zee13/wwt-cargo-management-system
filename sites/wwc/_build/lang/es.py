@@ -104,7 +104,7 @@ HOME = {
             "tags": ["Miami", "China", "+20 años"],
         },
         {
-            "img": "l4.webp",
+            "img": "l3.webp",
             "title": "De un paquete a un contenedor",
             "text": "Consolidamos y rastreamos tu carga de punta a punta.",
             "tags": ["Consolidación", "Aduana", "Puerta a puerta"],
