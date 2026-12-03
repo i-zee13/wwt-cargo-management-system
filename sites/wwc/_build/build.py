@@ -551,9 +551,6 @@ def build_home(locale="es"):
                         </div>
                     </div>
                     <div class="row g-4 gx-5">{svc_html}</div>
-                    <div class="text-center mt-4">
-                        <a class="btn-main" href="{ph('services.html', locale)}" data-hover="{html.escape(sv['button'])}"><span>{html.escape(sv['button'])}</span></a>
-                    </div>
                 </div>
             </section>
 
