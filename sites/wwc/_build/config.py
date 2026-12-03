@@ -67,7 +67,7 @@ OFFICES = [
 # ---------------------------------------------------------------- navigation
 NAV = [
     {"label": "Inicio", "href": "index.html"},
-    {"label": "Servicios", "href": "servicios.html", "children": "SERVICES"},
+    {"label": "Servicios", "href": "services.html", "children": "SERVICES"},
     {"label": "Nosotros", "href": "nosotros.html"},
     {"label": "Presencia", "href": "presencia.html"},
     {"label": "Dónde comprar", "href": "donde-comprar.html"},

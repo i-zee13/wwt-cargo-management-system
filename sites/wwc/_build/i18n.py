@@ -58,7 +58,8 @@ def t(ui, key, default=None):
 
 
 def asset(path, locale=DEFAULT_LOCALE):
-    return get_locale(locale).dir_prefix + path
+    # Root-absolute so nested pages (/services/...) keep CSS/JS/images working.
+    return "/" + path.lstrip("/")
 
 
 def pretty_path(filename):
@@ -74,16 +75,20 @@ def pretty_path(filename):
 
 
 def page_href(filename, locale=DEFAULT_LOCALE):
-    """Same-folder relative link without .html (./ for home)."""
+    """Root-absolute clean URL (works from nested /services/... pages)."""
+    loc = get_locale(locale)
     path = pretty_path(filename)
-    return "./" if path == "" else path
+    prefix = "/" + (loc.out_dir + "/" if loc.out_dir else "")
+    if path == "":
+        return prefix if loc.out_dir else "/"
+    return prefix + path
 
 
 def switch_href(filename, locale=DEFAULT_LOCALE):
     path = pretty_path(filename)
     if get_locale(locale).code == "es":
-        return "en/" + path if path else "en/"
-    return "../" + path if path else "../"
+        return "/en/" + path if path else "/en/"
+    return "/" + path if path else "/"
 
 
 def other_locale(locale=DEFAULT_LOCALE):

@@ -542,7 +542,7 @@ def build_home(locale="es"):
                     </div>
                     <div class="row g-4 gx-5">{svc_html}</div>
                     <div class="text-center mt-4">
-                        <a class="btn-main" href="{ph('servicios.html', locale)}" data-hover="{html.escape(sv['button'])}"><span>{html.escape(sv['button'])}</span></a>
+                        <a class="btn-main" href="{ph('services.html', locale)}" data-hover="{html.escape(sv['button'])}"><span>{html.escape(sv['button'])}</span></a>
                     </div>
                 </div>
             </section>
@@ -710,7 +710,7 @@ def build_services_index(locale="es"):
 
 {cta_band(locale)}
 """
-    return render(body, locale, "servicios.html",
+    return render(body, locale, "services.html",
         title=_("Servicios de Logística Internacional | World Wide Commerce",
                 "International Logistics Services | World Wide Commerce"),
         desc=_("14 servicios de logística internacional: casillero en Miami y China, compras asistidas, importación, exportación, fulfillment, mudanzas y software a medida.",
@@ -744,7 +744,7 @@ def _svc_payload(s, locale, idx):
         "intro": sf(s, "intro", locale),
         "cta": sf(s, "cta", locale),
         "benefits": benefits,
-        "img": "assets/lx/img/" + SVC_TILE_IMGS[idx % len(SVC_TILE_IMGS)],
+        "img": asset("assets/lx/img/" + SVC_TILE_IMGS[idx % len(SVC_TILE_IMGS)], locale),
         "title": sf(s, "seo_title", locale),
         "meta": sf(s, "meta", locale),
     }
@@ -755,7 +755,7 @@ def build_service(s, locale="es"):
     _ = tr(locale)
     ui = load_ui(locale)
     name = svc_name(s, locale)
-    trail = [(t(ui, "common.home_crumb"), "index.html"), (t(ui, "nav.services"), "servicios.html"), (name, None)]
+    trail = [(t(ui, "common.home_crumb"), "index.html"), (t(ui, "nav.services"), "services.html"), (name, None)]
     idx = next(i for i, o in enumerate(SERVICES) if o["slug"] == s["slug"])
     payload = [_svc_payload(o, locale, i) for i, o in enumerate(SERVICES)]
     current = payload[idx]
@@ -790,10 +790,11 @@ def build_service(s, locale="es"):
             html.escape(svc_name(o, locale)))
         for o in SERVICES)
     data_json = json.dumps({
-        "assetPrefix": "" if not is_en(locale) else "../",
+        "assetPrefix": "",
         "homeCrumb": t(ui, "common.home_crumb"),
+        "homeHref": page_href("index.html", locale),
         "servicesCrumb": t(ui, "nav.services"),
-        "servicesHref": page_href("servicios.html", locale),
+        "servicesHref": page_href("services.html", locale),
         "featuresTitle": _("Ventajas clave", "Key Features"),
         "quoteLabel": _("Pedir cotización", "Request a quote"),
         "quoteHref": page_href("contacto.html", locale),
@@ -1604,7 +1605,7 @@ def build_thanks(locale="es"):
 {_("Escribinos por WhatsApp al", "Message us on WhatsApp at")} <a href="{wa_link(locale)}">{SITE['phone_display']}</a> {_("y te atendemos en el momento.", "and we'll help you right away.")}</div>
 <h2>{_("Mientras esperás", "While you wait")}</h2>
 <ul>
-<li><a href="{ph('servicios.html', locale)}">{_("Conocé los 14 servicios", "Discover the 14 services")}</a> {_("que ofrecemos", "we offer")}</li>
+<li><a href="{ph('services.html', locale)}">{_("Conocé los 14 servicios", "Discover the 14 services")}</a> {_("que ofrecemos", "we offer")}</li>
 <li><a href="{ph('donde-comprar.html', locale)}">{_("Mirá dónde podés comprar", "See where you can shop")}</a> {_("con tu casillero", "with your mailbox")}</li>
 <li><a href="{ph('preguntas-frecuentes.html', locale)}">{_("Revisá las preguntas frecuentes", "Check the frequently asked questions")}</a></li>
 <li><a href="{SITE['register_url']}">{_("Creá tu cuenta gratis", "Create your free account")}</a> {_("y obtené tu dirección en Miami", "and get your Miami address")}</li>
@@ -1724,7 +1725,7 @@ def build_privacy(locale="es"):
 
 # ══════════════════════════════════════════════════════════════ SEO FILES
 def build_sitemap():
-    urls = [("index.html", "1.0", "weekly"), ("servicios.html", "0.9", "monthly"),
+    urls = [("index.html", "1.0", "weekly"), ("services.html", "0.9", "monthly"),
             ("nosotros.html", "0.7", "monthly"), ("presencia.html", "0.8", "monthly"),
             ("donde-comprar.html", "0.7", "monthly"),
             ("rastreo.html", "0.8", "monthly"), ("preguntas-frecuentes.html", "0.7", "monthly"),
@@ -1774,26 +1775,38 @@ def build_manifest():
 
 
 def build_htaccess():
+    legacy = []
+    legacy.append("RewriteRule ^servicios/?$ /services [R=301,L]")
+    legacy.append("RewriteRule ^en/servicios/?$ /en/services [R=301,L]")
+    for s in SERVICES:
+        old = "servicio-%s" % s["slug"]
+        new = "services/%s" % s["slug_en"]
+        legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (old, new))
+        legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (old, new))
+    legacy_block = "\n".join(legacy)
     return """# Clean URLs — serve page.html as /page
 Options -MultiViews
 RewriteEngine On
 
+# Legacy Spanish service URLs → English /services/...
+%s
+
 # Redirect /index.html → /
-RewriteCond %{THE_REQUEST} \\s/+index\\.html[\\s?] [NC]
+RewriteCond %%{THE_REQUEST} \\s/+index\\.html[\\s?] [NC]
 RewriteRule ^index\\.html$ / [R=301,L]
 
 # Redirect /path.html → /path
-RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.html[\\s?] [NC]
-RewriteRule ^ %1 [R=301,L]
+RewriteCond %%{THE_REQUEST} \\s/+(.+?)\\.html[\\s?] [NC]
+RewriteRule ^ %%1 [R=301,L]
 
 # Internally map /path → /path.html when the file exists
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteCond %%{REQUEST_FILENAME} !-d
+RewriteCond %%{REQUEST_FILENAME} !-f
+RewriteCond %%{REQUEST_FILENAME}.html -f
 RewriteRule ^(.*)$ $1.html [L]
 
 ErrorDocument 404 /404.html
-"""
+""" % legacy_block
 
 
 # ══════════════════════════════════════════════════════════════ MAIN
@@ -1805,7 +1818,7 @@ def main():
 
     for locale in LOCALES:
         w("index.html", build_home(locale), locale)
-        w("servicios.html", build_services_index(locale), locale)
+        w("services.html", build_services_index(locale), locale)
         for s in SERVICES:
             w(svc_url(s), build_service(s, locale), locale)
         w("nosotros.html", build_about(locale), locale)

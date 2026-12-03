@@ -113,7 +113,7 @@ HOME = {
     "photos": [
         {"img": "s1.webp", "href": "rastreo.html", "title": "Rastreo en tiempo real", "badge": ""},
         {"img": "s2.webp", "href": "nosotros.html", "title": "Precio cerrado, sin sorpresas", "badge": "20+"},
-        {"img": "s3.webp", "href": "servicio-importacion-y-exportacion.html", "title": "Aduana y documentación", "badge": ""},
+        {"img": "s3.webp", "href": "services/import-export.html", "title": "Aduana y documentación", "badge": ""},
     ],
     "years_label": "Años de experiencia",
     "services": {
@@ -139,8 +139,8 @@ HOME = {
         "hover": "Ver tiendas",
     },
     "gallery": [
-        {"img": "l1.webp", "href": "servicio-realizamos-tus-compras.html", "title": "Compras en USA y China"},
-        {"img": "l3.webp", "href": "servicio-importacion-y-exportacion.html", "title": "Aduana y cumplimiento"},
+        {"img": "l1.webp", "href": "services/we-shop-for-you.html", "title": "Compras en USA y China"},
+        {"img": "l3.webp", "href": "services/import-export.html", "title": "Aduana y cumplimiento"},
         {"img": "l2.webp", "href": "rastreo.html", "title": "Seguimiento de la carga"},
     ],
     "faq": {

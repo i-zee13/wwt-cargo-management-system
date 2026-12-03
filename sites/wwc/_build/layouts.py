@@ -12,7 +12,7 @@ from widgets import asia_entity_block
 
 NAV_KEYS = {
     "index.html": "home",
-    "servicios.html": "services",
+    "services.html": "services",
     "nosotros.html": "about",
     "presencia.html": "presence",
     "donde-comprar.html": "stores",
@@ -26,7 +26,7 @@ ROBOTS_DEFAULT = "index,follow,max-image-preview:large"
 
 
 def svc_url(s):
-    return "servicio-%s.html" % s["slug"]
+    return "services/%s.html" % (s.get("slug_en") or s["slug"])
 
 
 def svc_name(s, locale):
@@ -202,7 +202,7 @@ def header(locale="es", current_file="index.html"):
                 for s in SERVICES)
             items += f"""                                    <li class="menu-item-has-children has-child"><a class="menu-item" href="{href}">{label}</a><span></span>
                                         <ul>
-                                            <li><a href="{ph('servicios.html')}">{html.escape(t(ui, 'nav.all_services'))}</a></li>
+                                            <li><a href="{ph('services.html')}">{html.escape(t(ui, 'nav.all_services'))}</a></li>
                                             {links}
                                         </ul>
                                     </li>
@@ -300,7 +300,7 @@ def footer(locale="es", current_file="index.html"):
                                     <h5>{e('footer.services')}</h5>
                                     <ul>
                                         {svc_links}
-                                        <li><a href="{ph('servicios.html')}">{e('common.see_all')}</a></li>
+                                        <li><a href="{ph('services.html')}">{e('common.see_all')}</a></li>
                                     </ul>
                                 </div>
                             </div>

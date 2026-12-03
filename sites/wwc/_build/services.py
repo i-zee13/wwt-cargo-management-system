@@ -3,7 +3,7 @@
 All service pages for World Wide Commerce.
 
 Each entry:
-  slug      -> output filename (servicio-<slug>.html)
+  slug      -> internal id; slug_en -> public URL services/<slug_en>.html
   nav       -> short label used in menus
   h1        -> page headline
   seo_title -> <title> (aim for 50-60 chars + brand)
@@ -511,10 +511,11 @@ SERVICES = [
 
 
 # ═══════════════════════════════════════════════════════════════ ENGLISH FIELDS
-# Merged into SERVICES below: nav_en, h1_en, seo_title_en, meta_en, blurb_en,
+# Merged into SERVICES below: slug_en, nav_en, h1_en, seo_title_en, meta_en, blurb_en,
 # intro_en, cta_en, benefits_en (sections stay Spanish-only).
 SERVICES_EN = {
 "realizamos-tus-compras": {
+ "slug_en":"we-shop-for-you",
  "nav_en":"We Shop For You",
  "h1_en":"We shop for you in the USA and China",
  "seo_title_en":"Personal Shopping in the USA & China | World Wide Commerce",
@@ -536,6 +537,7 @@ SERVICES_EN = {
  "cta_en":"Send us the product link and we'll quote the full purchase, delivered to your door.",
 },
 "alquiler-de-almacenamiento": {
+ "slug_en":"storage-rental",
  "nav_en":"Storage Rental",
  "h1_en":"Storage rental at our Miami warehouse",
  "seo_title_en":"Storage Rental in Miami | World Wide Commerce",
@@ -562,6 +564,7 @@ SERVICES_EN = {
  "cta_en":"Tell us how much volume you need to store and we'll put together a storage proposal.",
 },
 "servicio-puerta-a-puerta": {
+ "slug_en":"door-to-door",
  "nav_en":"Door-to-Door Service",
  "h1_en":"Door-to-door service: from the store to your home",
  "seo_title_en":"Door-to-Door Shipping to Latin America | World Wide Commerce",
@@ -583,6 +586,7 @@ SERVICES_EN = {
  "cta_en":"Request your door-to-door quote and get the full breakdown before you decide.",
 },
 "importacion-y-exportacion": {
+ "slug_en":"import-export",
  "nav_en":"Import & Export",
  "h1_en":"Import and export between the Americas and Asia",
  "seo_title_en":"Commercial Import & Export | World Wide Commerce",
@@ -604,6 +608,7 @@ SERVICES_EN = {
  "cta_en":"Tell us what you want to import or export and we'll design the full operation.",
 },
 "desarrollo-de-negocios-internacionales": {
+ "slug_en":"international-business-development",
  "nav_en":"Business Development",
  "h1_en":"International business development",
  "seo_title_en":"International Business Development | World Wide Commerce",
@@ -625,6 +630,7 @@ SERVICES_EN = {
  "cta_en":"Schedule a conversation and we'll assess your company's specific opportunity together.",
 },
 "mudanzas-internacionales": {
+ "slug_en":"international-moving",
  "nav_en":"International Moving",
  "h1_en":"International moving from the United States to Argentina",
  "seo_title_en":"International Moving USA to Argentina | World Wide Commerce",
@@ -655,6 +661,7 @@ SERVICES_EN = {
  "cta_en":"Tell us where you're moving from and to, and we'll prepare the plan and quote.",
 },
 "e-commerce-fulfillment": {
+ "slug_en":"e-commerce-fulfillment",
  "nav_en":"E-commerce Fulfillment",
  "h1_en":"E-commerce fulfillment from Miami (3PL)",
  "seo_title_en":"E-commerce 3PL Fulfillment in Miami | World Wide Commerce",
@@ -676,6 +683,7 @@ SERVICES_EN = {
  "cta_en":"Tell us how many orders you ship per month and we'll build a fulfillment plan.",
 },
 "logistica-personalizada": {
+ "slug_en":"custom-logistics",
  "nav_en":"Custom Logistics",
  "h1_en":"Custom logistics for your operation",
  "seo_title_en":"Custom Logistics Solutions | World Wide Commerce",
@@ -706,6 +714,7 @@ SERVICES_EN = {
  "cta_en":"Tell us how your operation works today and we'll propose a better flow.",
 },
 "preparacion-de-la-carga": {
+ "slug_en":"cargo-preparation",
  "nav_en":"Cargo Preparation",
  "h1_en":"Cargo preparation and conditioning",
  "seo_title_en":"Export Cargo Preparation | World Wide Commerce",
@@ -735,6 +744,7 @@ SERVICES_EN = {
  "cta_en":"Tell us what kind of cargo you handle and we'll show you how to prepare it to spend less.",
 },
 "software-web-a-medida": {
+ "slug_en":"custom-web-software",
  "nav_en":"Custom Web Software",
  "h1_en":"Custom web software for logistics",
  "seo_title_en":"Custom Logistics Software | World Wide Commerce",
@@ -760,6 +770,7 @@ SERVICES_EN = {
  "cta_en":"Tell us which part of your operation you want to digitize and we'll propose a scope.",
 },
 "infraestructura-logistica-en-miami": {
+ "slug_en":"miami-logistics-infrastructure",
  "nav_en":"Miami Infrastructure",
  "h1_en":"Our logistics infrastructure in Miami",
  "seo_title_en":"Warehouse & Logistics Operation in Miami | World Wide Commerce",
@@ -792,6 +803,7 @@ SERVICES_EN = {
  "cta_en":"Sign up free and get your Miami address and mailbox today.",
 },
 "infraestructura-logistica-en-china": {
+ "slug_en":"china-logistics-infrastructure",
  "nav_en":"China Infrastructure",
  "h1_en":"Our logistics infrastructure in China",
  "seo_title_en":"Warehouses & Consolidation in China | World Wide Commerce",
@@ -823,6 +835,7 @@ SERVICES_EN = {
  "cta_en":"Tell us which suppliers you buy from and we'll coordinate receiving at our China warehouse.",
 },
 "tercerizacion-de-servicios-logisticos": {
+ "slug_en":"logistics-outsourcing",
  "nav_en":"Logistics Outsourcing",
  "h1_en":"Logistics services outsourcing",
  "seo_title_en":"Logistics Outsourcing for Businesses | World Wide Commerce",
@@ -844,6 +857,7 @@ SERVICES_EN = {
  "cta_en":"Tell us which part of your logistics is eating most of your time and we'll look at it together.",
 },
 "transporte-internacional-de-mascotas": {
+ "slug_en":"international-pet-transport",
  "nav_en":"Pet Transport",
  "h1_en":"International pet transport",
  "seo_title_en":"International Pet Transport | World Wide Commerce",
@@ -878,3 +892,4 @@ for _slug, _fields in SERVICES_EN.items():
     _by_slug[_slug].update(_fields)
 for _s in SERVICES:
     assert "nav_en" in _s, _s["slug"]
+    assert "slug_en" in _s, _s["slug"]

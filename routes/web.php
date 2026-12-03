@@ -436,7 +436,30 @@ Route::group(['middleware' => ['lang_set']], function () {
 
 });
 
-// Marketing HTML pages from sites/wwc (menu: /servicios, /nosotros, /en/..., etc.)
+// Legacy Spanish service URLs → English /services/...
+Route::get('/servicios', fn () => redirect('/services', 301));
+Route::get('/en/servicios', fn () => redirect('/en/services', 301));
+foreach ([
+    'servicio-realizamos-tus-compras' => 'we-shop-for-you',
+    'servicio-alquiler-de-almacenamiento' => 'storage-rental',
+    'servicio-servicio-puerta-a-puerta' => 'door-to-door',
+    'servicio-importacion-y-exportacion' => 'import-export',
+    'servicio-desarrollo-de-negocios-internacionales' => 'international-business-development',
+    'servicio-mudanzas-internacionales' => 'international-moving',
+    'servicio-e-commerce-fulfillment' => 'e-commerce-fulfillment',
+    'servicio-logistica-personalizada' => 'custom-logistics',
+    'servicio-preparacion-de-la-carga' => 'cargo-preparation',
+    'servicio-software-web-a-medida' => 'custom-web-software',
+    'servicio-infraestructura-logistica-en-miami' => 'miami-logistics-infrastructure',
+    'servicio-infraestructura-logistica-en-china' => 'china-logistics-infrastructure',
+    'servicio-tercerizacion-de-servicios-logisticos' => 'logistics-outsourcing',
+    'servicio-transporte-internacional-de-mascotas' => 'international-pet-transport',
+] as $old => $slug) {
+    Route::get('/'.$old, fn () => redirect('/services/'.$slug, 301));
+    Route::get('/en/'.$old, fn () => redirect('/en/services/'.$slug, 301));
+}
+
+// Marketing HTML pages from sites/wwc (menu: /services/..., /nosotros, /en/..., etc.)
 Route::fallback(function () {
     $path = trim(request()->path(), '/');
     if ($path === '' || str_contains($path, '..')) {

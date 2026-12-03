@@ -187,7 +187,7 @@
       var crumbs = document.querySelector("#subheader .crumb");
       if (crumbs) {
         crumbs.innerHTML =
-          '<a href="./">' + esc(data.homeCrumb) + "</a>" +
+          '<a href="' + esc(data.homeHref || "/") + '">' + esc(data.homeCrumb) + "</a>" +
           '<span class="sep">/</span><a href="' + esc(data.servicesHref) + '">' + esc(data.servicesCrumb) + "</a>" +
           '<span class="sep">/</span><span>' + esc(item.nav) + "</span>";
       }
