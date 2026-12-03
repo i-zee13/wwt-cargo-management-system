@@ -1,5 +1,10 @@
 # WWT marketing site — static Next.js export from front-end/ only.
 # Laravel (admin, portal, MySQL, API) stays on your PHP server — never on Netlify.
+#
+# Apex (MARKETING / primary domain, e.g. https://wwt.com.py):
+#   /                 → public website (Spanish home)
+#   /admin/login      → admin portal host
+#   /customer-login   → customer portal host
 
 [build]
   base = "front-end"
@@ -8,6 +13,37 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# --- Portal path shortcuts on the marketing apex (host-based Laravel mirrored via redirects) ---
+[[redirects]]
+  from = "/admin/login"
+  to = "https://portal.wwt.com.py/admin/login"
+  status = 302
+
+[[redirects]]
+  from = "/admin"
+  to = "https://portal.wwt.com.py/admin/login"
+  status = 302
+
+[[redirects]]
+  from = "/admin/*"
+  to = "https://portal.wwt.com.py/admin/:splat"
+  status = 302
+
+[[redirects]]
+  from = "/customer-login"
+  to = "https://client.wwt.com.py/customer-login"
+  status = 302
+
+[[redirects]]
+  from = "/customer-register"
+  to = "https://client.wwt.com.py/customer-register"
+  status = 302
+
+[[redirects]]
+  from = "/customer-mylogin"
+  to = "https://client.wwt.com.py/customer-mylogin"
+  status = 302
 
 # Spanish default + legacy paths without locale prefix
 [[redirects]]
@@ -45,17 +81,8 @@
   to = "/es/contacto"
   status = 302
 
-# Customer auth is on client — never on the marketing apex
-[[redirects]]
-  from = "/customer-login"
-  to = "https://client.wwt.com.py/customer-login"
-  status = 302
-
-[[redirects]]
-  from = "/customer-register"
-  to = "https://client.wwt.com.py/customer-register"
-  status = 302
-
 # Required Netlify env vars (build time):
-#   NEXT_PUBLIC_SITE_URL    = https://wwt-cargo-marketing.netlify.app  (or https://wwt.com.py)
-#   NEXT_PUBLIC_LARAVEL_URL = https://wwcsys.worldwidecommerce.us
+#   NEXT_PUBLIC_SITE_URL    = https://wwt.com.py  (or Netlify preview URL)
+#   NEXT_PUBLIC_ADMIN_URL   = https://portal.wwt.com.py
+#   NEXT_PUBLIC_CLIENT_URL  = https://client.wwt.com.py
+#   NEXT_PUBLIC_LARAVEL_URL = https://client.wwt.com.py

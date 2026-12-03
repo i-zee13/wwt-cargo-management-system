@@ -58,14 +58,20 @@ return [
     | Multi-domain entry points (same Laravel app / public folder on cPanel):
     |   portal.wwt.com.py  → guests "/" → /admin/login
     |   client.wwt.com.py  → guests "/" → /customer-login
-    |   wwt.com.py         → marketing site (front-end/out) — not Laravel
+    |   wwt.com.py         → public marketing site at "/" (Netlify or front-end/out)
+    |
+    | On the marketing apex, path shortcuts are configured in netlify.toml /
+    | front-end/out/.htaccess so:
+    |   /                 → public website
+    |   /admin/login      → portal.wwt.com.py/admin/login
+    |   /customer-login   → client.wwt.com.py/customer-login
     */
     'portal_url' => env('PORTAL_URL', 'https://portal.wwt.com.py'),
 
     'client_url' => env('CLIENT_URL', 'https://client.wwt.com.py'),
 
     /*
-    | Public marketing website (Back to Website on customer auth screens).
+    | Public marketing website (apex host). Also used for "Back to Website" links.
     */
     'marketing_url' => env('MARKETING_URL', 'https://wwt.com.py'),
 
