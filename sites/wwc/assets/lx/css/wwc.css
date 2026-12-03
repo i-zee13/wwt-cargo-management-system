@@ -214,14 +214,27 @@ footer .subfooter{
 }
 
 #subheader{background-size:cover;background-position:center;padding:170px 0 90px}
+/* Orange bottom → top wash (LogiXpress-style) on inner page heroes */
+#subheader .de-overlay,
+#subheader.wwc-page-hero .de-overlay{
+  opacity:1!important;
+  background:linear-gradient(
+    to top,
+    rgba(248,92,0,.92) 0%,
+    rgba(248,92,0,.55) 28%,
+    rgba(248,92,0,.18) 52%,
+    rgba(8,10,14,.42) 100%
+  )!important
+}
 #subheader.wwc-hero-port{background-position:center 40%}
-#subheader.wwc-hero-port .de-overlay{background:linear-gradient(180deg,rgba(8,10,14,.7) 0%,rgba(8,10,14,.82) 100%)!important;opacity:1}
-#subheader.wwc-hero-team{background-position:center 35%}
-#subheader.wwc-hero-team .de-overlay{background:linear-gradient(180deg,rgba(10,12,16,.35) 0%,rgba(10,12,16,.55) 100%)!important;opacity:1}
-#subheader h1{font-size:clamp(34px,4vw,52px);line-height:1.12}
+#subheader.wwc-hero-team{background-position:center 42%}
+#subheader.wwc-hero-track{background-position:center 45%}
+#subheader.wwc-hero-contact{background-position:center 30%}
+#subheader h1{font-size:clamp(34px,4vw,52px);line-height:1.12;text-shadow:0 2px 18px rgba(0,0,0,.25)}
 #subheader .container{position:relative;z-index:2}
-#subheader .lead{color:rgba(255,255,255,.82);max-width:740px;margin:16px auto 0}
+#subheader .lead{color:rgba(255,255,255,.9);max-width:740px;margin:16px auto 0}
 #subheader .crumb a{color:#fff}
+#subheader .crumb .sep{color:var(--primary-color)}
 .crumb .sep{opacity:.6;margin:0 6px}
 
 .ul-check li:before{font-family:"Font Awesome 6 Free";font-weight:900}

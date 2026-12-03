@@ -88,7 +88,7 @@ def crumbs(trail, locale="es"):
 
 def page_hero(h1, lead, trail, locale="es", bg=None, extra_class=""):
     bg = asset(bg or "assets/lx/img/l1.webp", locale)
-    cls = ("text-light relative overflow-hidden " + extra_class).strip()
+    cls = ("text-light relative overflow-hidden wwc-page-hero " + extra_class).strip()
     lead_html = f'<p class="lead wow fadeInUp" data-wow-delay=".2s">{lead}</p>' if lead else ""
     return f"""
 <section id="subheader" class="{cls}" data-bgimage="url({bg})">
@@ -1541,7 +1541,9 @@ def build_tracking(locale="es"):
         _("¿Dónde está mi envío?", "Where is my shipment?"),
         _("Ingresá tu código de seguimiento y te mostramos en qué etapa del recorrido está tu paquete.",
           "Enter your tracking code and we'll show you which stage of the journey your package is at."),
-        trail, locale
+        trail, locale,
+        bg="assets/lx/img/hero-track.webp",
+        extra_class="m-3 rounded-1 sm-mt-90 wwc-hero-track",
     ) + f"""
 <section>
   <div class="container">
@@ -1657,7 +1659,9 @@ def build_contact(locale="es"):
         _("Hablemos de lo que necesitás mover", "Let's talk about what you need to move"),
         _("Contanos qué querés enviar, desde dónde y hacia dónde. Con esos datos podemos darte una orientación concreta de costo y plazo.",
           "Tell us what you want to ship, from where and to where. With that we can give you a concrete idea of cost and timing."),
-        trail, locale
+        trail, locale,
+        bg="assets/lx/img/hero-contact.webp",
+        extra_class="m-3 rounded-1 sm-mt-90 wwc-hero-contact",
     ) + f"""
 <section class="section">
   <div class="container">
@@ -1768,8 +1772,8 @@ def build_404(locale="es"):
     ui = load_ui(locale)
     e = lambda k: html.escape(t(ui, k))
     body = f"""
-<section id="subheader" class="text-light" data-bgimage="url({asset('assets/lx/img/s3.webp', locale)})">
-  <div class="container">
+<section id="subheader" class="text-light relative overflow-hidden wwc-page-hero m-3 rounded-1 sm-mt-90" data-bgimage="url({asset('assets/lx/img/hero-contact.webp', locale)})">
+  <div class="container relative z-2">
     <h1>404</h1>
     <p class="lead">{e('not_found.text')}</p>
     <a class="btn-main me-2" href="{ph('index.html', locale)}" data-hover="{e('nav.home')}"><span>{e('not_found.back_home')}</span></a>
