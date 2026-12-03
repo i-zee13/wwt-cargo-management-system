@@ -248,4 +248,28 @@
       if (bySlug[slug]) render(bySlug[slug], false);
     });
   })();
+
+  /* First-visit regions welcome popup */
+  (function () {
+    var KEY = "wwc_regions_seen_v1";
+    var root = document.querySelector("[data-wwc-regions]");
+    if (!root) return;
+    try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
+    function close() {
+      root.setAttribute("hidden", "");
+      document.documentElement.classList.remove("wwc-regions-open");
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    }
+    window.setTimeout(function () {
+      root.removeAttribute("hidden");
+      document.documentElement.classList.add("wwc-regions-open");
+    }, 900);
+    root.querySelectorAll("[data-wwc-regions-close]").forEach(function (el) {
+      el.addEventListener("click", close);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+  })();
+
 })();

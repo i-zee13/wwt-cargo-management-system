@@ -646,17 +646,38 @@ def build_home(locale="es"):
             "publisher": {"@id": SITE["domain"] + "/#organization"}}])
 
 
+# Unique logistics stills from main (front-end/public/images) — no hero repeats across services
+SVC_HERO_BY_SLUG = {
+    "realizamos-tus-compras": "stock/packing-tape.webp",
+    "alquiler-de-almacenamiento": "stock/warehouse-modern.webp",
+    "servicio-puerta-a-puerta": "stock/door-delivery.webp",
+    "importacion-y-exportacion": "stock/container-ship.webp",
+    "desarrollo-de-negocios-internacionales": "stock/logistics-port.webp",
+    "mudanzas-internacionales": "stock/van-loading.webp",
+    "e-commerce-fulfillment": "stock/distribution-center.webp",
+    "logistica-personalizada": "stock/warehouse-operations.webp",
+    "preparacion-de-la-carga": "stock/pallet-jack.webp",
+    "software-web-a-medida": "stock/tracking-phone.webp",
+    "infraestructura-logistica-en-miami": "stock/warehouse-forklift.webp",
+    "infraestructura-logistica-en-china": "stock/air-freight.webp",
+    "tercerizacion-de-servicios-logisticos": "stock/delivery-trucks.webp",
+    "transporte-internacional-de-mascotas": "stock/delivery-vans.webp",
+}
+SVC_SUPPORT_IMGS = [
+    "stock/barcode-scan.webp", "stock/air-dispatch.webp", "stock/container-ship.webp",
+    "stock/warehouse-modern.webp", "stock/door-delivery.webp", "stock/logistics-port.webp",
+    "stock/van-loading.webp", "stock/distribution-center.webp", "stock/pallet-jack.webp",
+    "stock/tracking-phone.webp", "stock/warehouse-forklift.webp", "stock/air-freight.webp",
+    "stock/delivery-trucks.webp", "stock/packing-tape.webp",
+]
+SVC_TILE_IMGS = SVC_SUPPORT_IMGS  # cards / legacy payload
+
+
 # ══════════════════════════════════════════════════════════════ SERVICES INDEX
 def build_services_index(locale="es"):
     _ = tr(locale)
     ui = load_ui(locale)
     trail = [(t(ui, "common.home_crumb"), "index.html"), (t(ui, "nav.services"), None)]
-    # Cycle logistics photos across the 14 service tiles
-    tile_imgs = [
-        "s1.webp", "l2.webp", "l4.webp", "s2.webp", "s3.webp", "l1.webp", "s4.webp",
-        "l3.webp", "homepage-1.webp", "homepage-2.webp", "testimonial-delivery.webp",
-        "homepage-3.webp", "hero-servicios.webp", "homepage-4.webp",
-    ]
     tiles = ""
     for i, s in enumerate(SERVICES):
         num = "%02d" % (i + 1)
@@ -665,7 +686,8 @@ def build_services_index(locale="es"):
         blurb = html.escape(sf(s, "blurb", locale))
         name = html.escape(svc_name(s, locale))
         href = ph(svc_url(s), locale)
-        src = img("assets/lx/img/" + tile_imgs[i % len(tile_imgs)], locale)
+        tile = SVC_HERO_BY_SLUG.get(s["slug"], SVC_SUPPORT_IMGS[i % len(SVC_SUPPORT_IMGS)])
+        src = img("assets/lx/img/" + tile, locale)
         tiles += f"""
       <a class="wwc-svc-tile{flip} wow fadeInUp" href="{href}" data-wow-delay="{delay}">
         <div class="wwc-svc-tile__media">
@@ -682,7 +704,7 @@ def build_services_index(locale="es"):
         _("Nuestros servicios", "Our Services"),
         "",
         trail, locale,
-        bg="assets/lx/img/hero-servicios.webp",
+        bg="assets/lx/img/stock/logistics-port.webp",
         extra_class="wwc-hero-port m-3 rounded-1 sm-mt-90",
     ) + f"""
 <section class="pt-40 pb-40">
@@ -723,13 +745,6 @@ def build_services_index(locale="es"):
           "itemListElement": [{"@type": "ListItem", "position": i, "name": svc_name(s, locale),
                                "url": abs_url(SITE["domain"], svc_url(s), locale)}
                               for i, s in enumerate(SERVICES, 1)]}])
-
-
-SVC_TILE_IMGS = [
-    "s1.webp", "l2.webp", "l4.webp", "s2.webp", "s3.webp", "l1.webp", "s4.webp",
-    "l3.webp", "homepage-1.webp", "homepage-2.webp", "testimonial-delivery.webp",
-    "homepage-3.webp", "hero-servicios.webp", "homepage-4.webp",
-]
 
 
 def _svc_payload(s, locale, idx):
@@ -854,10 +869,13 @@ def build_service(s, locale="es"):
     blurb = sf(s, "blurb", locale)
     intro = sf(s, "intro", locale)
     cta = sf(s, "cta", locale)
-    hero_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[idx % len(SVC_TILE_IMGS)]), locale)
-    overview_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[(idx + 1) % len(SVC_TILE_IMGS)]), locale)
-    faq_img = asset("assets/lx/img/" + (SVC_TILE_IMGS[(idx + 2) % len(SVC_TILE_IMGS)]), locale)
-    form_img = asset("assets/lx/img/testimonial-delivery.webp", locale)
+    hero_rel = SVC_HERO_BY_SLUG.get(s["slug"], SVC_SUPPORT_IMGS[idx % len(SVC_SUPPORT_IMGS)])
+    # Support images: never reuse this page's hero
+    support = [x for x in SVC_SUPPORT_IMGS if x != hero_rel]
+    hero_img = asset("assets/lx/img/" + hero_rel, locale)
+    overview_img = asset("assets/lx/img/" + support[idx % len(support)], locale)
+    faq_img = asset("assets/lx/img/" + support[(idx + 3) % len(support)], locale)
+    form_img = asset("assets/lx/img/" + support[(idx + 6) % len(support)], locale)
     contact = ph("contact.html", locale)
     areas = ph("presence.html", locale)
     wa = wa_link(locale, _("Hola, quiero consultar por: ", "Hello, I'd like to ask about: ") + name)
@@ -1311,7 +1329,7 @@ def build_presence(locale="es"):
         _("Una sola operación entre Miami, China y Argentina — almacenes propios en origen y entrega confiable en destino.",
           "One operation across Miami, China and Argentina — our own warehouses at origin and reliable delivery at destination."),
         trail, locale,
-        bg="assets/lx/img/hero-servicios.webp",
+        bg="assets/lx/img/stock/warehouse-operations.webp",
         extra_class="wwc-hero-port m-3 rounded-1 sm-mt-90",
     ) + f"""
 <section class="pt-50 pb-20">

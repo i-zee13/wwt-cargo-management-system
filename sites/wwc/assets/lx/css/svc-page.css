@@ -37,7 +37,7 @@
 }
 .svc-hero__shade{
   position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(10,12,16,.35) 0%,rgba(10,12,16,.55) 45%,rgba(10,12,16,.88) 100%)
+  background:linear-gradient(180deg,rgba(8,10,14,.62) 0%,rgba(8,10,14,.72) 40%,rgba(8,10,14,.92) 100%)
 }
 .svc-hero__inner{position:relative;z-index:2;padding-top:140px;padding-bottom:clamp(40px,6vw,72px);width:100%}
 .svc-hero h1{color:#fff;font-size:clamp(32px,5.5vw,56px);line-height:1.08;max-width:16ch;margin:0 0 16px}

@@ -168,8 +168,8 @@ def head(locale="es", *, title, desc, url="index.html", keywords="", og_type="we
 <link rel="stylesheet" href="{a('assets/lx/css/coloring.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/scheme-01.css')}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=25">
-<link rel="stylesheet" href="{a('assets/lx/css/svc-page.css')}?v=3">{schema_html}
+<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=26">
+<link rel="stylesheet" href="{a('assets/lx/css/svc-page.css')}?v=4">{schema_html}
 </head>
 <body>
 <a class="skip-link" href="#content">{html.escape(t(ui, 'skip_content'))}</a>
@@ -198,12 +198,12 @@ def header(locale="es", current_file="index.html"):
         label = html.escape(t(ui, "nav." + nav_key, n["label"]) if nav_key else n["label"])
         href = _nav_href(n["href"], loc)
         if n.get("children") == "SERVICES":
+            # Parent "Servicios" links to /services; do not duplicate "view all" in dropdown.
             links = "".join(
                 '<li><a href="%s">%s</a></li>' % (ph(svc_url(s)), html.escape(svc_name(s, loc)))
                 for s in SERVICES)
-            items += f"""                                    <li class="menu-item-has-children has-child"><a class="menu-item" href="{href}">{label}</a><span></span>
+            items += f"""                                    <li class="menu-item-has-children has-child"><a class="menu-item" href="{ph('services.html')}">{label}</a><span></span>
                                         <ul>
-                                            <li><a href="{ph('services.html')}">{html.escape(t(ui, 'nav.all_services'))}</a></li>
                                             {links}
                                         </ul>
                                     </li>
@@ -281,7 +281,7 @@ def footer(locale="es", current_file="index.html"):
         for f, label in company)
     scripts = "\n".join(
         '<script src="%s"></script>' % html.escape(
-            asset(p, loc) + ("?v=25" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else ("?v=3" if p.endswith("svc-page.js") else ""))
+            asset(p, loc) + ("?v=26" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else ("?v=4" if p.endswith("svc-page.js") else ""))
         ) for p in (
             "assets/lx/js/plugins.js", "assets/lx/js/designesia.js", "assets/lx/js/swiper.js",
             "assets/lx/js/custom-swiper-1.js", "assets/lx/js/custom-marquee.js",
@@ -377,9 +377,55 @@ def footer(locale="es", current_file="index.html"):
         </div>
     </div>
 
+{regions_popup(loc)}
 {scripts}
 </body>
 </html>
+"""
+
+
+def regions_popup(locale="es"):
+    loc = get_locale(locale)
+    en = loc.code == "en"
+    img = html.escape(asset("assets/lx/img/stock/container-ship.webp", loc))
+    contact = html.escape(page_href("contact.html", loc))
+    register = html.escape(SITE["register_url"])
+    title = "Ship with WWC worldwide" if en else "Enviá con WWC por el mundo"
+    lead = ("One chain across Miami, Argentina and China — warehouses at origin and door delivery at destination."
+            if en else
+            "Una sola cadena entre Miami, Argentina y China — almacenes en origen y entrega a domicilio en destino.")
+    cta = "Get a free quote" if en else "Pedí cotización gratis"
+    reg = "Register free" if en else "Registrate gratis"
+    close = "Continue browsing" if en else "Seguir navegando"
+    hubs = (
+        (("US", "Miami", "Own warehouse & HQ" if en else "Almacén propio y HQ"),
+         ("AR", "Argentina", "Door-to-door delivery" if en else "Entrega puerta a puerta"),
+         ("CN", "China", "Consolidation hubs" if en else "Hubs de consolidación"))
+    )
+    cards = "".join(
+        '<article class="wwc-regions__hub"><span class="wwc-regions__code">%s</span>'
+        '<b>%s</b><small>%s</small></article>' % (c, html.escape(t), html.escape(r))
+        for c, t, r in hubs
+    )
+    return f"""
+<div class="wwc-regions" id="wwc-regions" hidden data-wwc-regions>
+  <div class="wwc-regions__backdrop" data-wwc-regions-close tabindex="-1"></div>
+  <div class="wwc-regions__panel" role="dialog" aria-modal="true" aria-labelledby="wwc-regions-title">
+    <button type="button" class="wwc-regions__x" data-wwc-regions-close aria-label="{html.escape(close)}">×</button>
+    <div class="wwc-regions__media" style="background-image:url({img})"></div>
+    <div class="wwc-regions__body">
+      <div class="wwc-regions__eyebrow">World Wide Commerce</div>
+      <h2 id="wwc-regions-title">{html.escape(title)}</h2>
+      <p>{html.escape(lead)}</p>
+      <div class="wwc-regions__hubs">{cards}</div>
+      <div class="wwc-regions__actions">
+        <a class="wwc-regions__btn" href="{contact}">{html.escape(cta)}</a>
+        <a class="wwc-regions__btn wwc-regions__btn--ghost" href="{register}">{html.escape(reg)}</a>
+      </div>
+      <button type="button" class="wwc-regions__skip" data-wwc-regions-close>{html.escape(close)}</button>
+    </div>
+  </div>
+</div>
 """
 
 
