@@ -93,6 +93,10 @@ RewriteRule ^en/transporte-internacional-de-mascotas/?$ /en/services/internation
 RewriteRule ^servicio-transporte-internacional-de-mascotas/?$ /services/international-pet-transport [R=301,L]
 RewriteRule ^en/servicio-transporte-internacional-de-mascotas/?$ /en/services/international-pet-transport [R=301,L]
 
+# /services collides with the services/ directory — force the index HTML
+RewriteRule ^services/?$ services.html [L]
+RewriteRule ^en/services/?$ en/services.html [L]
+
 # Drop trailing slash on real files (keep directories)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ /$1 [R=301,L]
@@ -105,8 +109,9 @@ RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+en/index\.html[\s?] [NC]
 RewriteRule ^en/index\.html$ /en/ [R=301,L]
 
-# Redirect /path.html → /path (except when missing rewrite support is diagnosed)
+# Redirect /path.html → /path, but never for paths that are also directories
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteCond %{DOCUMENT_ROOT}/%1 !-d
 RewriteRule ^ %1 [R=301,L]
 
 # /en/ → en/index.html
