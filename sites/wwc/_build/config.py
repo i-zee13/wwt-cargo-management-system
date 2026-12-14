@@ -18,10 +18,10 @@ SITE = {
     "whatsapp_china": "8619854566405",
     "whatsapp_china_display": "+86 198 5456 6405",
     "email": "clientes@worldwidecommerce.us",
-    # Same-host Laravel paths (follow APP_URL / current domain — change APP_URL on go-live).
-    "tracking_url": "/",
-    "register_url": "/customer-register",
-    "login_url": "/customer-login",
+    # Client portal lives on the Laravel host (wwcsys), not the static marketing root.
+    "tracking_url": "https://wwcsys.worldwidecommerce.us/",
+    "register_url": "https://wwcsys.worldwidecommerce.us/customer-register",
+    "login_url": "https://wwcsys.worldwidecommerce.us/customer-login",
     "facebook": "https://www.facebook.com/worldwidecommerce",
     "instagram": "https://www.instagram.com/worldwidecommerce",
     "founded": "2004",

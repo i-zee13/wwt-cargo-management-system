@@ -38,7 +38,8 @@ def svc_name(s, locale):
 def wa_link(locale, text=None, region=None):
     text = text or t(load_ui(locale), "wa_text")
     num = SITE["whatsapp_china"] if region == "china" else SITE["whatsapp"]
-    return "https://wa.me/%s?text=%s" % (num, quote(text))
+    # api.whatsapp.com is more reliable across desktop browsers than wa.me alone
+    return "https://api.whatsapp.com/send?phone=%s&text=%s" % (num, quote(text))
 
 
 def lang_switcher(locale, current_file):

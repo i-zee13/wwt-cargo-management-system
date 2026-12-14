@@ -9,6 +9,12 @@ DirectoryIndex index.html index.php
 RewriteEngine On
 RewriteBase /
 
+# Client portal (Laravel on wwcsys) — keep old relative paths working
+RewriteRule ^customer-login/?$ https://wwcsys.worldwidecommerce.us/customer-login [R=302,L]
+RewriteRule ^customer-register/?$ https://wwcsys.worldwidecommerce.us/customer-register [R=302,L]
+RewriteRule ^en/customer-login/?$ https://wwcsys.worldwidecommerce.us/customer-login [R=302,L]
+RewriteRule ^en/customer-register/?$ https://wwcsys.worldwidecommerce.us/customer-register [R=302,L]
+
 # Legacy WordPress / Spanish URLs → current pages
 RewriteRule ^inicio/?$ / [R=301,L]
 RewriteRule ^en/inicio/?$ /en/ [R=301,L]

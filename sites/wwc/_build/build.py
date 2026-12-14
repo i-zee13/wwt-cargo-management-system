@@ -215,6 +215,7 @@ def cta_band(locale="es", title=None, text=None, primary=None, secondary=None):
     s_label, s_href = secondary or (t(ui, "talk_whatsapp"), None)
     p_href = _pretty_href(p_href or SITE["register_url"], locale)
     s_href = _pretty_href(s_href or wa_link(locale), locale)
+    p_blank = ' target="_blank" rel="noopener"' if p_href.startswith("http") else ""
     s_blank = ' target="_blank" rel="noopener"' if s_href.startswith("http") else ""
     return f"""
 <section class="bg-color text-light pt-50 pb-50">
@@ -225,7 +226,7 @@ def cta_band(locale="es", title=None, text=None, primary=None, secondary=None):
         <p class="mb-0 wow fadeInUp" data-wow-delay=".15s">{html.escape(text)}</p>
       </div>
       <div class="col-md-4 text-lg-end">
-        <a class="btn-main fx-slide me-2 mb-2" href="{html.escape(p_href)}" data-hover="{html.escape(p_label)}"><span>{html.escape(p_label)}</span></a>
+        <a class="btn-main fx-slide me-2 mb-2" href="{html.escape(p_href)}"{p_blank} data-hover="{html.escape(p_label)}"><span>{html.escape(p_label)}</span></a>
         <a class="btn-main btn-line fx-slide" href="{html.escape(s_href)}"{s_blank} data-hover="{html.escape(s_label)}"><span>{html.escape(s_label)}</span></a>
       </div>
     </div>
@@ -2010,6 +2011,12 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
+
+# Client portal (Laravel on wwcsys) — keep old relative paths working
+RewriteRule ^customer-login/?$ https://wwcsys.worldwidecommerce.us/customer-login [R=302,L]
+RewriteRule ^customer-register/?$ https://wwcsys.worldwidecommerce.us/customer-register [R=302,L]
+RewriteRule ^en/customer-login/?$ https://wwcsys.worldwidecommerce.us/customer-login [R=302,L]
+RewriteRule ^en/customer-register/?$ https://wwcsys.worldwidecommerce.us/customer-register [R=302,L]
 
 # Legacy WordPress / Spanish URLs → current pages
 %s
