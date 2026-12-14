@@ -56,16 +56,37 @@ jobs:
           set -euo pipefail
           REMOTE="${USER}@${HOST}"
           REPO="~/repositories/wwt-cargo-management-system"
-          WEB="~/public_html/mcp"
+          WEB_MCP="~/public_html/mcp"
+          WEB_ROOT="~/public_html"
+          RSYNC_EXCLUDES=(
+            --exclude='_build'
+            --exclude='README.md'
+            --exclude='IMAGES.md'
+            --exclude='.gitignore'
+            --exclude='wp-admin'
+            --exclude='wp-content'
+            --exclude='wp-includes'
+            --exclude='wp-*.php'
+            --exclude='xmlrpc.php'
+            --exclude='license.txt'
+            --exclude='readme.html'
+            --exclude='mcp'
+            --exclude='cgi-bin'
+            --exclude='.well-known'
+          )
 
-          # Sync built static site first (fast path for marketing pages)
+          # Staging copy under /mcp (kept for rollback / preview)
           rsync -az --delete \
-            --exclude='_build' \
-            --exclude='README.md' \
-            --exclude='IMAGES.md' \
-            --exclude='.gitignore' \
+            "${RSYNC_EXCLUDES[@]}" \
             -e ssh \
-            sites/wwc/ "${REMOTE}:${WEB}/"
+            sites/wwc/ "${REMOTE}:${WEB_MCP}/"
+
+          # Main domain document root (worldwidecommerce.us → /public_html)
+          # No --delete: leave any leftover WP/system files untouched.
+          rsync -az \
+            "${RSYNC_EXCLUDES[@]}" \
+            -e ssh \
+            sites/wwc/ "${REMOTE}:${WEB_ROOT}/"
 
           # Pull full mercalo branch for Laravel / source of truth
           ssh "${REMOTE}" bash -s <<EOF
@@ -74,13 +95,28 @@ jobs:
           git fetch origin mercalo
           git checkout mercalo
           git reset --hard origin/mercalo
-          # Keep live web root in sync with repo after pull
           rsync -a --delete \
             --exclude='_build' \
             --exclude='README.md' \
             --exclude='IMAGES.md' \
             --exclude='.gitignore' \
-            sites/wwc/ ${WEB}/
+            sites/wwc/ ${WEB_MCP}/
+          rsync -a \
+            --exclude='_build' \
+            --exclude='README.md' \
+            --exclude='IMAGES.md' \
+            --exclude='.gitignore' \
+            --exclude='wp-admin' \
+            --exclude='wp-content' \
+            --exclude='wp-includes' \
+            --exclude='wp-*.php' \
+            --exclude='xmlrpc.php' \
+            --exclude='license.txt' \
+            --exclude='readme.html' \
+            --exclude='mcp' \
+            --exclude='cgi-bin' \
+            --exclude='.well-known' \
+            sites/wwc/ ${WEB_ROOT}/
           if [ -f artisan ]; then
             php artisan config:clear || true
             php artisan view:clear || true
