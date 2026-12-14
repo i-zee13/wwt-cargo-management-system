@@ -1,8 +1,17 @@
-# Clean URLs — serve page.html as /page
-Options -MultiViews
-RewriteEngine On
+# WWC marketing site — clean URLs + legacy redirects (cPanel / Apache)
+DirectoryIndex index.html index.php
 
-# Legacy Spanish service URLs → English /services/...
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Legacy WordPress / Spanish URLs → current pages
+RewriteRule ^inicio/?$ / [R=301,L]
+RewriteRule ^en/inicio/?$ /en/ [R=301,L]
 RewriteRule ^servicios/?$ /services [R=301,L]
 RewriteRule ^en/servicios/?$ /en/services [R=301,L]
 RewriteRule ^nosotros/?$ /about [R=301,L]
@@ -23,47 +32,91 @@ RewriteRule ^privacidad/?$ /privacy [R=301,L]
 RewriteRule ^en/privacidad/?$ /en/privacy [R=301,L]
 RewriteRule ^gracias/?$ /thanks [R=301,L]
 RewriteRule ^en/gracias/?$ /en/thanks [R=301,L]
+RewriteRule ^importacion-y-exportacion-2/?$ /services/import-export [R=301,L]
+RewriteRule ^en/importacion-y-exportacion-2/?$ /en/services/import-export [R=301,L]
+RewriteRule ^mudanza-internacional/?$ /services/international-moving [R=301,L]
+RewriteRule ^en/mudanza-internacional/?$ /en/services/international-moving [R=301,L]
+RewriteRule ^mudanza-internacional-desde-usa-a-argentina/?$ /services/international-moving [R=301,L]
+RewriteRule ^en/mudanza-internacional-desde-usa-a-argentina/?$ /en/services/international-moving [R=301,L]
+RewriteRule ^realizamos-tus-compras/?$ /services/we-shop-for-you [R=301,L]
+RewriteRule ^en/realizamos-tus-compras/?$ /en/services/we-shop-for-you [R=301,L]
 RewriteRule ^servicio-realizamos-tus-compras/?$ /services/we-shop-for-you [R=301,L]
 RewriteRule ^en/servicio-realizamos-tus-compras/?$ /en/services/we-shop-for-you [R=301,L]
+RewriteRule ^alquiler-de-almacenamiento/?$ /services/storage-rental [R=301,L]
+RewriteRule ^en/alquiler-de-almacenamiento/?$ /en/services/storage-rental [R=301,L]
 RewriteRule ^servicio-alquiler-de-almacenamiento/?$ /services/storage-rental [R=301,L]
 RewriteRule ^en/servicio-alquiler-de-almacenamiento/?$ /en/services/storage-rental [R=301,L]
-RewriteRule ^servicio-servicio-puerta-a-puerta/?$ /services/door-to-door [R=301,L]
-RewriteRule ^en/servicio-servicio-puerta-a-puerta/?$ /en/services/door-to-door [R=301,L]
+RewriteRule ^servicio-puerta-a-puerta/?$ /services/door-to-door [R=301,L]
+RewriteRule ^en/servicio-puerta-a-puerta/?$ /en/services/door-to-door [R=301,L]
+RewriteRule ^importacion-y-exportacion/?$ /services/import-export [R=301,L]
+RewriteRule ^en/importacion-y-exportacion/?$ /en/services/import-export [R=301,L]
 RewriteRule ^servicio-importacion-y-exportacion/?$ /services/import-export [R=301,L]
 RewriteRule ^en/servicio-importacion-y-exportacion/?$ /en/services/import-export [R=301,L]
+RewriteRule ^desarrollo-de-negocios-internacionales/?$ /services/international-business-development [R=301,L]
+RewriteRule ^en/desarrollo-de-negocios-internacionales/?$ /en/services/international-business-development [R=301,L]
 RewriteRule ^servicio-desarrollo-de-negocios-internacionales/?$ /services/international-business-development [R=301,L]
 RewriteRule ^en/servicio-desarrollo-de-negocios-internacionales/?$ /en/services/international-business-development [R=301,L]
+RewriteRule ^mudanzas-internacionales/?$ /services/international-moving [R=301,L]
+RewriteRule ^en/mudanzas-internacionales/?$ /en/services/international-moving [R=301,L]
 RewriteRule ^servicio-mudanzas-internacionales/?$ /services/international-moving [R=301,L]
 RewriteRule ^en/servicio-mudanzas-internacionales/?$ /en/services/international-moving [R=301,L]
+RewriteRule ^e-commerce-fulfillment/?$ /services/e-commerce-fulfillment [R=301,L]
+RewriteRule ^en/e-commerce-fulfillment/?$ /en/services/e-commerce-fulfillment [R=301,L]
 RewriteRule ^servicio-e-commerce-fulfillment/?$ /services/e-commerce-fulfillment [R=301,L]
 RewriteRule ^en/servicio-e-commerce-fulfillment/?$ /en/services/e-commerce-fulfillment [R=301,L]
+RewriteRule ^logistica-personalizada/?$ /services/custom-logistics [R=301,L]
+RewriteRule ^en/logistica-personalizada/?$ /en/services/custom-logistics [R=301,L]
 RewriteRule ^servicio-logistica-personalizada/?$ /services/custom-logistics [R=301,L]
 RewriteRule ^en/servicio-logistica-personalizada/?$ /en/services/custom-logistics [R=301,L]
+RewriteRule ^preparacion-de-la-carga/?$ /services/cargo-preparation [R=301,L]
+RewriteRule ^en/preparacion-de-la-carga/?$ /en/services/cargo-preparation [R=301,L]
 RewriteRule ^servicio-preparacion-de-la-carga/?$ /services/cargo-preparation [R=301,L]
 RewriteRule ^en/servicio-preparacion-de-la-carga/?$ /en/services/cargo-preparation [R=301,L]
+RewriteRule ^software-web-a-medida/?$ /services/custom-web-software [R=301,L]
+RewriteRule ^en/software-web-a-medida/?$ /en/services/custom-web-software [R=301,L]
 RewriteRule ^servicio-software-web-a-medida/?$ /services/custom-web-software [R=301,L]
 RewriteRule ^en/servicio-software-web-a-medida/?$ /en/services/custom-web-software [R=301,L]
+RewriteRule ^infraestructura-logistica-en-miami/?$ /services/miami-logistics-infrastructure [R=301,L]
+RewriteRule ^en/infraestructura-logistica-en-miami/?$ /en/services/miami-logistics-infrastructure [R=301,L]
 RewriteRule ^servicio-infraestructura-logistica-en-miami/?$ /services/miami-logistics-infrastructure [R=301,L]
 RewriteRule ^en/servicio-infraestructura-logistica-en-miami/?$ /en/services/miami-logistics-infrastructure [R=301,L]
+RewriteRule ^infraestructura-logistica-en-china/?$ /services/china-logistics-infrastructure [R=301,L]
+RewriteRule ^en/infraestructura-logistica-en-china/?$ /en/services/china-logistics-infrastructure [R=301,L]
 RewriteRule ^servicio-infraestructura-logistica-en-china/?$ /services/china-logistics-infrastructure [R=301,L]
 RewriteRule ^en/servicio-infraestructura-logistica-en-china/?$ /en/services/china-logistics-infrastructure [R=301,L]
+RewriteRule ^tercerizacion-de-servicios-logisticos/?$ /services/logistics-outsourcing [R=301,L]
+RewriteRule ^en/tercerizacion-de-servicios-logisticos/?$ /en/services/logistics-outsourcing [R=301,L]
 RewriteRule ^servicio-tercerizacion-de-servicios-logisticos/?$ /services/logistics-outsourcing [R=301,L]
 RewriteRule ^en/servicio-tercerizacion-de-servicios-logisticos/?$ /en/services/logistics-outsourcing [R=301,L]
+RewriteRule ^transporte-internacional-de-mascotas/?$ /services/international-pet-transport [R=301,L]
+RewriteRule ^en/transporte-internacional-de-mascotas/?$ /en/services/international-pet-transport [R=301,L]
 RewriteRule ^servicio-transporte-internacional-de-mascotas/?$ /services/international-pet-transport [R=301,L]
 RewriteRule ^en/servicio-transporte-internacional-de-mascotas/?$ /en/services/international-pet-transport [R=301,L]
+
+# Drop trailing slash on real files (keep directories)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
 
 # Redirect /index.html → /
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
 
-# Redirect /path.html → /path
+# Redirect /en/index.html → /en/
+RewriteCond %{THE_REQUEST} \s/+en/index\.html[\s?] [NC]
+RewriteRule ^en/index\.html$ /en/ [R=301,L]
+
+# Redirect /path.html → /path (except when missing rewrite support is diagnosed)
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
 RewriteRule ^ %1 [R=301,L]
+
+# /en/ → en/index.html
+RewriteRule ^en/?$ en/index.html [L]
 
 # Internally map /path → /path.html when the file exists
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.*)$ $1.html [L]
+</IfModule>
 
 ErrorDocument 404 /404.html

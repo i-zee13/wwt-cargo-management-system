@@ -1963,6 +1963,9 @@ def build_manifest():
 
 def build_htaccess():
     legacy = []
+    # Old WordPress / Spanish marketing paths → current clean URLs
+    legacy.append("RewriteRule ^inicio/?$ / [R=301,L]")
+    legacy.append("RewriteRule ^en/inicio/?$ /en/ [R=301,L]")
     legacy.append("RewriteRule ^servicios/?$ /services [R=301,L]")
     legacy.append("RewriteRule ^en/servicios/?$ /en/services [R=301,L]")
     for old, new in [
@@ -1978,32 +1981,64 @@ def build_htaccess():
     ]:
         legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (old, new))
         legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (old, new))
-    for s in SERVICES:
-        old = "servicio-%s" % s["slug"]
-        new = "services/%s" % s["slug_en"]
+    # Extra WP slug variants seen in Google Search results
+    for old, new in [
+        ("importacion-y-exportacion-2", "services/import-export"),
+        ("mudanza-internacional", "services/international-moving"),
+        ("mudanza-internacional-desde-usa-a-argentina", "services/international-moving"),
+    ]:
         legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (old, new))
         legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (old, new))
+    for s in SERVICES:
+        dest = "services/%s" % s["slug_en"]
+        # Spanish slug as used by old WP pages (with trailing slash)
+        legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (s["slug"], dest))
+        legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (s["slug"], dest))
+        # Prefixed form (avoid doubling when slug already starts with servicio-)
+        if not s["slug"].startswith("servicio-"):
+            pref = "servicio-%s" % s["slug"]
+            legacy.append("RewriteRule ^%s/?$ /%s [R=301,L]" % (pref, dest))
+            legacy.append("RewriteRule ^en/%s/?$ /en/%s [R=301,L]" % (pref, dest))
     legacy_block = "\n".join(legacy)
-    return """# Clean URLs — serve page.html as /page
-Options -MultiViews
-RewriteEngine On
+    return """# WWC marketing site — clean URLs + legacy redirects (cPanel / Apache)
+DirectoryIndex index.html index.php
 
-# Legacy Spanish service URLs → English /services/...
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Legacy WordPress / Spanish URLs → current pages
 %s
+
+# Drop trailing slash on real files (keep directories)
+RewriteCond %%{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
 
 # Redirect /index.html → /
 RewriteCond %%{THE_REQUEST} \\s/+index\\.html[\\s?] [NC]
 RewriteRule ^index\\.html$ / [R=301,L]
 
-# Redirect /path.html → /path
+# Redirect /en/index.html → /en/
+RewriteCond %%{THE_REQUEST} \\s/+en/index\\.html[\\s?] [NC]
+RewriteRule ^en/index\\.html$ /en/ [R=301,L]
+
+# Redirect /path.html → /path (except when missing rewrite support is diagnosed)
 RewriteCond %%{THE_REQUEST} \\s/+(.+?)\\.html[\\s?] [NC]
 RewriteRule ^ %%1 [R=301,L]
+
+# /en/ → en/index.html
+RewriteRule ^en/?$ en/index.html [L]
 
 # Internally map /path → /path.html when the file exists
 RewriteCond %%{REQUEST_FILENAME} !-d
 RewriteCond %%{REQUEST_FILENAME} !-f
 RewriteCond %%{REQUEST_FILENAME}.html -f
 RewriteRule ^(.*)$ $1.html [L]
+</IfModule>
 
 ErrorDocument 404 /404.html
 """ % legacy_block
