@@ -145,8 +145,12 @@ class ClientsController extends Controller
     }
     public function verifyClient(Request $request){
         $client = ClientsModel::find($request->id);
-        $client->email_verified_at = Carbon::now()->toDateString();  
-        $client->save();
+        if (! $client) {
+            return response()->json(['status' => 'error', 'msg' => 'Client not found'], 404);
+        }
+        if (! $client->hasVerifiedEmail()) {
+            $client->markEmailAsVerified();
+        }
         return response()->json(['status' => 'success', 'msg' => 'Client verified successfully!']);
     }
     
