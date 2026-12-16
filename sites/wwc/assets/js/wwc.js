@@ -272,4 +272,78 @@
     });
   })();
 
+
+  /* Floating contact FAB */
+  (function () {
+    var root = document.querySelector("[data-wwc-fab]");
+    if (!root) return;
+    var toggle = root.querySelector("[data-wwc-fab-toggle]");
+    var menu = root.querySelector("[data-wwc-fab-menu]");
+    var icons = root.querySelectorAll("[data-wwc-fab-icon]");
+    var cycle = ["phone", "wa", "email"];
+    var idx = 0;
+    var timer = null;
+    var openLabel = root.getAttribute("data-label-open") || "Contact";
+    var closeLabel = root.getAttribute("data-label-close") || "Close";
+
+    function setCycleIcon(name) {
+      icons.forEach(function (el) {
+        var key = el.getAttribute("data-wwc-fab-icon");
+        if (key === "close") return;
+        el.classList.toggle("is-active", key === name);
+      });
+    }
+
+    function startCycle() {
+      stopCycle();
+      timer = window.setInterval(function () {
+        if (root.classList.contains("is-open")) return;
+        idx = (idx + 1) % cycle.length;
+        setCycleIcon(cycle[idx]);
+      }, 2000);
+    }
+
+    function stopCycle() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+    }
+
+    function open() {
+      root.classList.add("is-open");
+      menu.setAttribute("aria-hidden", "false");
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.setAttribute("aria-label", closeLabel);
+      stopCycle();
+      icons.forEach(function (el) {
+        el.classList.toggle("is-active", el.getAttribute("data-wwc-fab-icon") === "close");
+      });
+    }
+
+    function close() {
+      if (!root.classList.contains("is-open")) return;
+      root.classList.remove("is-open");
+      menu.setAttribute("aria-hidden", "true");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", openLabel);
+      setCycleIcon(cycle[idx]);
+      startCycle();
+    }
+
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (root.classList.contains("is-open")) close();
+      else open();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!root.classList.contains("is-open")) return;
+      if (!root.contains(e.target)) close();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+
+    startCycle();
+  })();
+
 })();

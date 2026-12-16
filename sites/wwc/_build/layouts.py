@@ -169,7 +169,7 @@ def head(locale="es", *, title, desc, url="index.html", keywords="", og_type="we
 <link rel="stylesheet" href="{a('assets/lx/css/coloring.css')}">
 <link rel="stylesheet" href="{a('assets/lx/css/scheme-01.css')}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=30">
+<link rel="stylesheet" href="{a('assets/lx/css/wwc.css')}?v=31">
 <link rel="stylesheet" href="{a('assets/lx/css/svc-page.css')}?v=7">{schema_html}
 </head>
 <body>
@@ -282,7 +282,7 @@ def footer(locale="es", current_file="index.html"):
         for f, label in company)
     scripts = "\n".join(
         '<script src="%s"></script>' % html.escape(
-            asset(p, loc) + ("?v=26" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else ("?v=4" if p.endswith("svc-page.js") else ""))
+            asset(p, loc) + ("?v=27" if p.endswith(("custom-marquee.js", "custom-swiper-1.js", "wwc.js", "designesia.js")) else ("?v=4" if p.endswith("svc-page.js") else ""))
         ) for p in (
             "assets/lx/js/plugins.js", "assets/lx/js/designesia.js", "assets/lx/js/swiper.js",
             "assets/lx/js/custom-swiper-1.js", "assets/lx/js/custom-marquee.js",
@@ -379,9 +379,45 @@ def footer(locale="es", current_file="index.html"):
     </div>
 
 {regions_popup(loc)}
+{floating_contact(loc)}
 {scripts}
 </body>
 </html>
+"""
+
+
+def floating_contact(locale="es"):
+    loc = get_locale(locale)
+    en = loc.code == "en"
+    open_label = "Contact options" if en else "Opciones de contacto"
+    close_label = "Close contact options" if en else "Cerrar opciones de contacto"
+    phone_label = "Phone" if en else "Teléfono"
+    wa_label = "WhatsApp"
+    email_label = "Email" if en else "Correo"
+    phone_href = "tel:+59160258060"
+    wa_href = "https://wa.me/59160258060"
+    email_href = "mailto:clients@worldwidecommerce.us"
+    return f"""
+<div class="wwc-fab" data-wwc-fab data-label-open="{html.escape(open_label)}" data-label-close="{html.escape(close_label)}">
+  <div class="wwc-fab__menu" id="wwc-fab-menu" data-wwc-fab-menu aria-hidden="true">
+    <a class="wwc-fab__item wwc-fab__item--phone" href="{phone_href}" aria-label="{html.escape(phone_label)}">
+      <i class="fas fa-phone" aria-hidden="true"></i><span>{html.escape(phone_label)}</span>
+    </a>
+    <a class="wwc-fab__item wwc-fab__item--wa" href="{wa_href}" target="_blank" rel="noopener" aria-label="{html.escape(wa_label)}">
+      <i class="fab fa-whatsapp" aria-hidden="true"></i><span>{html.escape(wa_label)}</span>
+    </a>
+    <a class="wwc-fab__item wwc-fab__item--email" href="{email_href}" aria-label="{html.escape(email_label)}">
+      <i class="fas fa-envelope" aria-hidden="true"></i><span>{html.escape(email_label)}</span>
+    </a>
+  </div>
+  <button type="button" class="wwc-fab__toggle" data-wwc-fab-toggle
+          aria-label="{html.escape(open_label)}" aria-expanded="false" aria-controls="wwc-fab-menu">
+    <i class="fas fa-phone wwc-fab__icon is-active" data-wwc-fab-icon="phone" aria-hidden="true"></i>
+    <i class="fab fa-whatsapp wwc-fab__icon" data-wwc-fab-icon="wa" aria-hidden="true"></i>
+    <i class="fas fa-envelope wwc-fab__icon" data-wwc-fab-icon="email" aria-hidden="true"></i>
+    <i class="fas fa-times wwc-fab__icon wwc-fab__icon--close" data-wwc-fab-icon="close" aria-hidden="true"></i>
+  </button>
+</div>
 """
 
 
