@@ -394,8 +394,8 @@ def floating_contact(locale="es"):
     phone_label = "Phone" if en else "Teléfono"
     wa_label = "WhatsApp"
     email_label = "Email" if en else "Correo"
-    phone_href = "tel:+59160258060"
-    wa_href = "https://wa.me/59160258060"
+    phone_href = "tel:%s" % SITE["phone_raw"]
+    wa_href = "https://wa.me/%s" % SITE["whatsapp"]
     email_href = "mailto:clients@worldwidecommerce.us"
     return f"""
 <div class="wwc-fab" data-wwc-fab data-label-open="{html.escape(open_label)}" data-label-close="{html.escape(close_label)}">
