@@ -132,7 +132,8 @@ HOME = {
     },
     "why": {
         "subtitle": "Por qué WWC",
-        "title": "Seis razones por las que nos eligen",
+        "title": "Por qué",
+        "title_accent": "asociarte con nosotros",
     },
     "stores": {
         "button": "Ver tiendas sugeridas",

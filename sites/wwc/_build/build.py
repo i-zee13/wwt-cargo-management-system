@@ -436,18 +436,29 @@ def build_home(locale="es"):
                             <p>{html.escape(pstep['text'])}</p>
                         </div>"""
 
-    why = ""
-    for i, item in enumerate(c["WHY_US"]):
-        why += f"""
-                        <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".{i * 2}s">
-                            <div class="relative">
-                                <i class="abs fs-40 p-4 bg-dark rounded-1 text-light fa-solid fa-check"></i>
-                                <div class="ps-100 ms-4">
-                                    <h4>{html.escape(item['title'])}</h4>
-                                    <p>{html.escape(item['text'])}</p>
-                                </div>
+    why_fa_fallback = (
+        "fa-solid fa-shield-halved",
+        "fa-solid fa-truck-fast",
+        "fa-solid fa-boxes-stacked",
+        "fa-solid fa-warehouse",
+    )
+    why_items = ""
+    for i, item in enumerate(c["WHY_US"][:4]):
+        fa = item.get("fa") or why_fa_fallback[i % len(why_fa_fallback)]
+        why_items += f"""
+                        <article class="wwc-partner__item wow fadeInUp" data-wow-delay=".{i * 12}s">
+                            <span class="wwc-partner__icon" aria-hidden="true"><i class="{html.escape(fa)}"></i></span>
+                            <div class="wwc-partner__copy">
+                                <h3>{html.escape(item['title'])}</h3>
+                                <p>{html.escape(item['text'])}</p>
                             </div>
-                        </div>"""
+                        </article>"""
+    why_visual = img("assets/lx/img/stock/tracking-phone.webp", locale)
+    _why = h["why"]
+    why_title = (
+        '%s <span class="wwc-partner__accent">%s</span>'
+        % (html.escape(_why["title"]), html.escape(_why.get("title_accent", "")))
+    )
 
     gal = ""
     for g in h["gallery"]:
@@ -587,15 +598,24 @@ def build_home(locale="es"):
                 </div>
             </section>
 
-            <section>
+            <section class="wwc-partner">
                 <div class="container">
                     <div class="row g-4 justify-content-center">
-                        <div class="col-lg-8 text-center">
+                        <div class="col-lg-10 text-center">
                             <div class="subtitle wow fadeInUp">{html.escape(wh['subtitle'])}</div>
-                            <h2 class="split">{html.escape(wh['title'])}</h2>
+                            <h2 class="split">{why_title}</h2>
                         </div>
                     </div>
-                    <div class="row g-4">{why}</div>
+                    <div class="row g-4 g-lg-5 align-items-center">
+                        <div class="col-lg-6">
+                            <div class="wwc-partner__list">{why_items}</div>
+                        </div>
+                        <div class="col-lg-6 wow fadeInUp" data-wow-delay=".15s">
+                            <div class="wwc-partner__visual">
+                                <img src="{why_visual}" alt="" width="720" height="900" loading="lazy" decoding="async">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 

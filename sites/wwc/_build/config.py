@@ -225,37 +225,31 @@ FAQS = [
     },
 ]
 
-# ---------------------------------------------------------------- WHY US
+# ---------------------------------------------------------------- WHY US (home partner list — 4 items)
 WHY_US = [
     {
         "icon": "shield",
+        "fa": "fa-solid fa-shield-halved",
         "title": "Precio cerrado, sin impuestos ocultos",
         "text": "El valor que te cotizamos incluye todo: envío, seguro, gestión aduanera e impuestos. Sin sorpresas al llegar.",
     },
     {
         "icon": "clock",
+        "fa": "fa-solid fa-truck-fast",
         "title": "Express, Estándar o marítimo",
         "text": "Express en 4 a 7 días hábiles, Estándar en 12 a 15 días y marítimo para cargas grandes en 8 a 10 semanas aprox.",
     },
     {
         "icon": "box",
+        "fa": "fa-solid fa-boxes-stacked",
         "title": "Consolidación de compras",
         "text": "Juntamos paquetes de distintas tiendas en un solo envío para ahorrar en costos, desde un paquete hasta un contenedor.",
     },
     {
         "icon": "globe",
+        "fa": "fa-solid fa-warehouse",
         "title": "Depósito propio en Miami y China",
         "text": "No subcontratamos el eslabón crítico: recibimos, verificamos con fotos y reempaquetamos en nuestros propios depósitos.",
-    },
-    {
-        "icon": "users",
-        "title": "Más de 20 años y 76 reseñas",
-        "text": "Un equipo real, sin intermediarios, con más de 20 años en logística internacional y 5,0 en Google sobre 76 reseñas.",
-    },
-    {
-        "icon": "moving",
-        "title": "Mudanzas con 3 meses de storage",
-        "text": "Mudanza puerta a puerta desde USA a Argentina, con presupuesto gratuito y 3 meses de almacenamiento sin costo en Miami.",
     },
 ]
 

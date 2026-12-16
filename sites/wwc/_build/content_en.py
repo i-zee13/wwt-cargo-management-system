@@ -20,18 +20,18 @@ STATS = [
 ]
 
 WHY_US = [
-    {"title": "Fixed pricing, no hidden taxes",
+    {"fa": "fa-solid fa-shield-halved",
+     "title": "Fixed pricing, no hidden taxes",
      "text": "Our quote includes everything: shipping, insurance, customs clearance and taxes. No surprises on arrival."},
-    {"title": "Express, Standard or sea freight",
+    {"fa": "fa-solid fa-truck-fast",
+     "title": "Express, Standard or sea freight",
      "text": "Express in 4 to 7 business days, Standard in 12 to 15 days, and sea freight for large cargo in approx. 8 to 10 weeks."},
-    {"title": "Purchase consolidation",
+    {"fa": "fa-solid fa-boxes-stacked",
+     "title": "Purchase consolidation",
      "text": "We combine packages from different stores into a single shipment to save on costs, from one parcel to a container."},
-    {"title": "Our own warehouses in Miami and China",
+    {"fa": "fa-solid fa-warehouse",
+     "title": "Our own warehouses in Miami and China",
      "text": "We don't subcontract the critical link: we receive, inspect with photos and repack in our own warehouses."},
-    {"title": "20+ years and 76 reviews",
-     "text": "A real team, no middlemen, with over 20 years in international logistics and 5.0 on Google across 76 reviews."},
-    {"title": "Moving with 3 months of storage",
-     "text": "Door-to-door moving from the USA to Argentina, with a free quote and 3 months of free storage in Miami."},
 ]
 
 OFFICES = [
