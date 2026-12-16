@@ -55,6 +55,12 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Customer portal base URL for signed verification / auth email links.
+    | Defaults to APP_URL when CLIENT_URL is unset.
+    */
+    'client_url' => env('CLIENT_URL', env('APP_URL', 'http://localhost')),
+
+    /*
     | Public marketing website base URL (links / "back to website").
     | Guest "/" is served from sites/wwc/index.html in-app — not an external host.
     */
