@@ -787,3 +787,94 @@ a.btn.btn--ghost,button.btn.btn--ghost{
   margin:0;color:rgba(255,255,255,.78);font-size:13px;line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
 }
+
+/* ── Floating contact FAB ── */
+.wwc-fab{
+  position:fixed;right:18px;bottom:18px;z-index:10050;
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  pointer-events:none
+}
+.wwc-fab__toggle,.wwc-fab__item{pointer-events:auto}
+.wwc-fab__toggle{
+  position:relative;width:52px;height:52px;border-radius:50%;
+  border:2px solid #fff;background:var(--primary-color,#F85C00);color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.28);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:0;line-height:1;transition:transform .2s ease,box-shadow .2s ease
+}
+.wwc-fab__toggle:hover{transform:scale(1.05);box-shadow:0 10px 26px rgba(0,0,0,.32)}
+.wwc-fab__toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wwc-fab__icon{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:20px;opacity:0;transform:scale(.7);transition:opacity .25s ease,transform .25s ease;
+  pointer-events:none
+}
+.wwc-fab__icon.is-active{opacity:1;transform:scale(1)}
+.wwc-fab.is-open .wwc-fab__icon:not(.wwc-fab__icon--close){opacity:0;transform:scale(.7)}
+.wwc-fab.is-open .wwc-fab__icon--close{opacity:1;transform:scale(1)}
+.wwc-fab__menu{
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  margin:0;padding:0;visibility:hidden;pointer-events:none
+}
+.wwc-fab.is-open .wwc-fab__menu{visibility:visible;pointer-events:auto}
+.wwc-fab__item{
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;
+  padding:0 14px 0 12px;border-radius:999px;color:#fff;text-decoration:none;
+  font-size:13px;font-weight:600;letter-spacing:.01em;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  opacity:0;transform:translateY(10px);transition:opacity .22s ease,transform .22s ease
+}
+.wwc-fab.is-open .wwc-fab__item{
+  opacity:1;transform:translateY(0)
+}
+.wwc-fab.is-open .wwc-fab__item:nth-child(1){transition-delay:.16s}
+.wwc-fab.is-open .wwc-fab__item:nth-child(2){transition-delay:.1s}
+.wwc-fab.is-open .wwc-fab__item:nth-child(3){transition-delay:.04s}
+.wwc-fab__item i{width:18px;text-align:center;font-size:16px}
+.wwc-fab__item--phone{background:#1f2937}
+.wwc-fab__item--wa{background:#25D366}
+.wwc-fab__item--email{background:#2563eb}
+.wwc-fab__item:hover{color:#fff;filter:brightness(1.06)}
+@media (max-width:767.98px){
+  .wwc-fab{right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px) + 52px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .wwc-fab__icon,.wwc-fab__item,.wwc-fab__toggle{transition:none}
+}
+
+/* ── Why partner section ── */
+.wwc-partner{padding-block:clamp(48px,6vw,88px)}
+.wwc-partner__accent{color:var(--primary-color,#F85C00)}
+.wwc-partner__list{display:flex;flex-direction:column}
+.wwc-partner__item{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:22px 0;border-bottom:1px solid rgba(15,23,42,.1)
+}
+.wwc-partner__item:first-child{padding-top:4px}
+.wwc-partner__item:last-child{border-bottom:0;padding-bottom:0}
+.wwc-partner__icon{
+  flex:0 0 48px;width:48px;height:48px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--primary-color,#F85C00);color:#fff;
+  box-shadow:0 8px 18px rgba(248,92,0,.28)
+}
+.wwc-partner__icon i{font-size:18px;line-height:1}
+.wwc-partner__copy h3{
+  margin:2px 0 6px;font-size:clamp(17px,1.5vw,20px);line-height:1.3;
+  color:#122033;letter-spacing:-.01em
+}
+.wwc-partner__copy p{
+  margin:0;color:#667085;font-size:15px;line-height:1.55;max-width:38ch
+}
+.wwc-partner__visual{
+  position:relative;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 48%,#fed7aa 100%);
+  min-height:min(520px,70vw);aspect-ratio:4/5;max-height:620px
+}
+.wwc-partner__visual img{
+  width:100%;height:100%;object-fit:cover;display:block
+}
+@media (max-width:991.98px){
+  .wwc-partner__visual{aspect-ratio:16/11;max-height:none;min-height:260px}
+  .wwc-partner__copy p{max-width:none}
+}

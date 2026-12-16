@@ -132,7 +132,8 @@ HOME = {
     },
     "why": {
         "subtitle": "Why WWC",
-        "title": "Six reasons customers choose us",
+        "title": "Why",
+        "title_accent": "Partner With Us",
     },
     "stores": {
         "button": "See suggested stores",
