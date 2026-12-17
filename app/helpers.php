@@ -220,8 +220,9 @@ if (!function_exists('SendInBlue')) {
             return false;
         }
 
-        $senderEmail = (string) (config('services.brevo.sender_email') ?: config('brand.support_email'));
-        $senderName = (string) (config('services.brevo.sender_name') ?: config('brand.short_name'));
+        // Same static sender as the original SendInBlue helper.
+        $senderEmail = 'zeeshanuy@gmail.com';
+        $senderName = 'wwc';
 
         $payload = [
             'sender' => [
