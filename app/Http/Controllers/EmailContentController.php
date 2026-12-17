@@ -136,13 +136,13 @@ class EmailContentController extends Controller
 
         if (! $sent) {
             $error = lastMailSendError();
-            $hint = $error && str_contains($error, 'Network is unreachable')
-                ? ' Hosting blocks external SMTP (e.g. Gmail). Use cPanel email: MAIL_HOST=mail.zentrix.work'
+            $hint = $error && str_contains($error, 'BREVO_API_KEY')
+                ? ' Set BREVO_API_KEY in .env (Brevo dashboard → API keys).'
                 : '';
 
             return response()->json([
                 'status' => 'error',
-                'msg' => 'Failed to send test email.'.$hint.($error ? ' '.$error : ' Check mail settings and logs.'),
+                'msg' => 'Failed to send test email.'.$hint.($error ? ' '.$error : ' Check Brevo settings and logs.'),
             ]);
         }
 

@@ -201,22 +201,80 @@ if (!function_exists('lastMailSendError')) {
 
 if (!function_exists('SendInBlue')) {
     /**
-     * Sends HTML email using Laravel mail config (MAIL_* in .env).
-     * Kept as SendInBlue() for backward compatibility with existing controllers.
+     * Sends HTML email via Brevo (Sendinblue) transactional API.
+     * Requires BREVO_API_KEY in .env — does not use Laravel SMTP.
      */
     function SendInBlue($reciver_email, $recever_name, $subject, $htmlContent)
     {
         $GLOBALS['_last_mail_send_error'] = null;
 
-        try {
-            \Illuminate\Support\Facades\Mail::html($htmlContent, function ($message) use ($reciver_email, $recever_name, $subject) {
-                $message->to($reciver_email, $recever_name)->subject($subject);
+        $apiKey = (string) config('services.brevo.key');
+        if ($apiKey === '') {
+            $GLOBALS['_last_mail_send_error'] = 'BREVO_API_KEY is missing';
+            \Illuminate\Support\Facades\Log::error('Email send failed', [
+                'to' => $reciver_email,
+                'subject' => $subject,
+                'error' => $GLOBALS['_last_mail_send_error'],
+            ]);
 
-                $replyTo = config('mail.reply_to.address');
-                if ($replyTo) {
-                    $message->replyTo($replyTo, config('mail.reply_to.name'));
-                }
-            });
+            return false;
+        }
+
+        $senderEmail = (string) (config('services.brevo.sender_email') ?: config('brand.support_email'));
+        $senderName = (string) (config('services.brevo.sender_name') ?: config('brand.short_name'));
+
+        $payload = [
+            'sender' => [
+                'name' => $senderName,
+                'email' => $senderEmail,
+            ],
+            'to' => [[
+                'email' => $reciver_email,
+                'name' => $recever_name ?: $reciver_email,
+            ]],
+            'subject' => $subject,
+            'htmlContent' => $htmlContent,
+        ];
+
+        $replyTo = config('mail.reply_to.address');
+        if ($replyTo) {
+            $payload['replyTo'] = [
+                'email' => $replyTo,
+                'name' => config('mail.reply_to.name') ?: $senderName,
+            ];
+        }
+
+        try {
+            $ch = curl_init();
+            curl_setopt_array($ch, [
+                CURLOPT_URL => 'https://api.brevo.com/v3/smtp/email',
+                CURLOPT_HTTPHEADER => [
+                    'api-key: '.$apiKey,
+                    'Content-Type: application/json',
+                    'Accept: application/json',
+                ],
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => json_encode($payload),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 30,
+            ]);
+
+            $response = curl_exec($ch);
+            $curlError = curl_error($ch);
+            $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($response === false) {
+                throw new \RuntimeException($curlError ?: 'Brevo request failed');
+            }
+
+            if ($status < 200 || $status >= 300) {
+                $decoded = json_decode((string) $response, true);
+                $message = is_array($decoded)
+                    ? ($decoded['message'] ?? $decoded['error'] ?? $response)
+                    : $response;
+                throw new \RuntimeException('Brevo HTTP '.$status.': '.$message);
+            }
 
             return true;
         } catch (\Throwable $exception) {

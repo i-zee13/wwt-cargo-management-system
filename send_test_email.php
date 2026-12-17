@@ -5,23 +5,24 @@ require __DIR__.'/vendor/autoload.php';
 $app = require_once __DIR__.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-$to = $argv[1] ?? 'Zeeshan13.ta@gmail.com';
-
-echo 'Mailer: '.config('mail.default').PHP_EOL;
-echo 'Host: '.config('mail.mailers.smtp.host').PHP_EOL;
-echo 'From: '.config('mail.from.address').PHP_EOL;
-echo 'User: '.config('mail.mailers.smtp.username').PHP_EOL;
-echo 'Sending to: '.$to.PHP_EOL;
-
-try {
-    Illuminate\Support\Facades\Mail::raw(
-        'WWT local SMTP test at '.now()->toDateTimeString(),
-        function ($message) use ($to) {
-            $message->to($to, 'Zeeshan')->subject('WWT Local SMTP Test');
-        }
-    );
-    echo "SUCCESS\n";
-} catch (Throwable $e) {
-    echo 'FAILED: '.$e->getMessage().PHP_EOL;
+$to = $argv[1] ?? null;
+if (! $to) {
+    echo "Usage: php send_test_email.php you@example.com\n";
     exit(1);
 }
+
+echo 'Driver: Brevo API (SendInBlue helper)'.PHP_EOL;
+echo 'API key set: '.(config('services.brevo.key') ? 'yes' : 'NO').PHP_EOL;
+echo 'Sender: '.config('services.brevo.sender_email').' / '.config('services.brevo.sender_name').PHP_EOL;
+echo 'Sending to: '.$to.PHP_EOL;
+
+$html = '<p>WWC Brevo API test at '.now()->toDateTimeString().'</p>';
+$ok = SendInBlue($to, 'Test', 'WWC Brevo API Test', $html);
+
+if ($ok) {
+    echo "SUCCESS\n";
+    exit(0);
+}
+
+echo 'FAILED: '.(lastMailSendError() ?: 'unknown error').PHP_EOL;
+exit(1);
