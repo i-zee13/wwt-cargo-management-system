@@ -97,7 +97,7 @@ Route::group(['middleware' => ['lang_set']], function () {
         Artisan::call('event:clear');
     
         Artisan::call('config:cache');
-        Artisan::call('route:cache'); // Only if you don't use route closures
+        Artisan::call('route:clear');
         Artisan::call('storage:link');
     
         return nl2br(Artisan::output() . "\n\nCaches cleared successfully.");
