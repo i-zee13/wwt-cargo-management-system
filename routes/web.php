@@ -60,7 +60,13 @@ Route::post('/change-language', function (Request $request) {
 
 Route::group(['middleware' => ['lang_set']], function () {
 
-    // Route::get('/login', [App\Http\Controllers\Auth\ClientsLoginController::class, 'showLoginForm'])->name('login');
+    // Named "login" is required by Laravel's guest redirect fallback.
+    Route::get('/login', function (Request $request) {
+        $intended = (string) $request->session()->get('url.intended', '');
+        $targetRequest = $intended !== '' ? Request::create($intended) : $request;
+
+        return redirect()->to(loginRedirectUrl($targetRequest));
+    })->name('login');
     Route::get('/', function () {
         if (Auth::guard('web')->check()) {
             return redirect('/admin/home');
