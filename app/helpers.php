@@ -61,6 +61,36 @@ if (!function_exists('GetActiveGuardDetail')) {
     }
 }
 
+if (! function_exists('loginRedirectUrl')) {
+    /**
+     * Where unauthenticated visitors should be sent.
+     * Customer portal paths go to customer login; everything else to admin login.
+     */
+    function loginRedirectUrl(?\Illuminate\Http\Request $request = null): string
+    {
+        $request = $request ?: request();
+        $path = ltrim((string) $request->path(), '/');
+
+        $customerPrefixes = [
+            'customer-',
+            'customer/',
+            'create-customer-package',
+            'print-customer-packages',
+            'save-customer-package',
+            'email/verify',
+            'client/',
+        ];
+
+        foreach ($customerPrefixes as $prefix) {
+            if ($path === rtrim($prefix, '/') || str_starts_with($path, $prefix)) {
+                return url('/customer-login');
+            }
+        }
+
+        return url('/admin/login');
+    }
+}
+
 if (! function_exists('clientVerificationUrl')) {
     /**
      * Signed email-verification URL on the customer portal host.

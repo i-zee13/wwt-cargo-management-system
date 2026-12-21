@@ -10,6 +10,7 @@ use App\Http\Middleware\RedirectIfNotAuthenticatedClients;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'is_route_assigned' => CustomMiddlewareForRoutes::class,
             'lang_set' => LangSet::class,
         ]);
+
+        // Laravel 11 defaults to route('login'), which this app does not define.
+        $middleware->redirectGuestsTo(fn (Request $request) => loginRedirectUrl($request));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
