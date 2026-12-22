@@ -42,7 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => loginRedirectUrl($request));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+        $redirectExpiredPage = function (Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Page expired. Please refresh and try again.'], 419);
             }
@@ -58,6 +58,19 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()
                 ->to(loginRedirectUrl($request))
                 ->with('error', 'Your session expired. Please sign in again.');
+        };
+
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) use ($redirectExpiredPage) {
+            return $redirectExpiredPage($request);
+        });
+
+        // Laravel converts TokenMismatchException into HttpException 419 before rendering.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) use ($redirectExpiredPage) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            return $redirectExpiredPage($request);
         });
     })
     ->create();
