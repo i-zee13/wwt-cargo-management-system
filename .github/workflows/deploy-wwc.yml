@@ -9,6 +9,7 @@ on:
     paths:
       - "sites/wwc/**"
       - "app/**"
+      - "bootstrap/**"
       - "routes/**"
       - "resources/**"
       - "config/**"
