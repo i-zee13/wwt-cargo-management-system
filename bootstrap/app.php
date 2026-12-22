@@ -42,6 +42,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => loginRedirectUrl($request));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Page expired. Please refresh and try again.'], 419);
+            }
+
+            if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
+                return redirect('/admin/home');
+            }
+
+            if (\Illuminate\Support\Facades\Auth::guard('clients')->check()) {
+                return redirect('/customer-home');
+            }
+
+            return redirect()
+                ->to(loginRedirectUrl($request))
+                ->with('error', 'Your session expired. Please sign in again.');
+        });
     })
     ->create();

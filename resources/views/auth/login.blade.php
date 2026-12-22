@@ -45,6 +45,9 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <h1>{{ __('fields.admin_login') }}</h1>
+                                @if (session('error'))
+                                    <div class="alert alert-warning" role="alert">{{ session('error') }}</div>
+                                @endif
                                 <form method="POST" action="/admin/mylogin">
                                     @csrf
                                     <input type="hidden" name="_token" value="{{ $csrf_token }}">
@@ -103,6 +106,11 @@
 
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="/js/lang-toggle.js"></script>
+    <script>
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+    });
+    </script>
 
 </body>
 
