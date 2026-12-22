@@ -51,19 +51,14 @@ class LoginController extends Controller
         
         public function showLoginForm()
         {
-            // Logout from 'clients' guard if authenticated
-            if (Auth::guard('clients')->check()) {
-                Auth::guard('clients')->logout();
-            }
-         
             if (Auth::guard('web')->check()) {
-                Auth::guard('web')->logout();
-            } 
-            Session::flush();
-            Session::regenerate(); 
-            Cookie::queue(Cookie::forget(Auth::guard('clients')->getRecallerName()));
-            Cookie::queue(Cookie::forget(Auth::guard('web')->getRecallerName())); 
-            return view('auth.login')->with('csrf_token', csrf_token());
+                return redirect('/admin/home');
+            }
+
+            return response()
+                ->view('auth.login', ['csrf_token' => csrf_token()])
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache');
         }
         
     public function login(Request $request)

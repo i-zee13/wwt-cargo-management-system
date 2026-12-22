@@ -168,7 +168,15 @@ class ClientsLoginController extends Controller
     public function showLoginForm()
     {
         App::setLocale('es');
-        return view('client_auth.login');
+
+        if (FacadesAuth::guard('clients')->check()) {
+            return redirect()->route('customer.home');
+        }
+
+        return response()
+            ->view('client_auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
     public function showCustomerForm()
     {

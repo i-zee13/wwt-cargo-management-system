@@ -180,6 +180,11 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="/js/lang-toggle.js"></script>
+    <script>
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+    });
+    </script>
 
 </body>
 
